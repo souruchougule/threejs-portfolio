@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ChapterDivider } from "./components/ChapterDivider";
 import { ChapterIndicator } from "./components/ChapterIndicator";
+import { CinemaStage } from "./components/CinemaStage";
 import { SceneErrorBoundary } from "./components/SceneErrorBoundary";
-import { SceneStage } from "./components/SceneStage";
 import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
 import { CHAPTER_PRESETS } from "./data/chapters";
 import { useScenePreferences } from "./hooks/useScenePreferences";
@@ -26,16 +26,17 @@ gsap.registerPlugin(ScrollTrigger);
 const StageFallback = () => (
   <div
     aria-hidden="true"
-    className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050508]"
+    className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#07070B]"
   >
-    <div className="absolute -left-32 top-1/4 size-[32rem] rounded-full bg-[#06B6D4]/12 blur-[130px]" />
-    <div className="absolute -right-32 bottom-1/4 size-[32rem] rounded-full bg-[#8B5CF6]/12 blur-[130px]" />
+    <div className="absolute -left-32 top-1/4 size-[32rem] rounded-full bg-[#E50914]/12 blur-[140px]" />
+    <div className="absolute -right-32 bottom-1/4 size-[32rem] rounded-full bg-[#F59E0B]/12 blur-[140px]" />
   </div>
 );
 
 function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneIndexRef = useRef(0);
+  const scrollProgressRef = useRef(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const fadeTimerRef = useRef<number | null>(null);
@@ -64,7 +65,17 @@ function App() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Drive sceneIndex (0..4) from ScrollTrigger onEnter / onEnterBack on each chapter section
+      // Global scroll progress ref read directly by parallax 3D scenes (zero React re-renders)
+      ScrollTrigger.create({
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+        onUpdate: (self) => {
+          scrollProgressRef.current = self.progress;
+        },
+      });
+
+      // Drive active chapter (0..5) from ScrollTrigger onEnter / onEnterBack
       CHAPTER_PRESETS.forEach((chapter) => {
         const sectionEl = document.getElementById(chapter.id);
         if (!sectionEl) return;
@@ -77,6 +88,18 @@ function App() {
           onEnterBack: () => triggerSceneChange(chapter.index),
         });
       });
+
+      // Ensure Skills section also keeps the Orbital Particle Stream scene active
+      const skillsEl = document.getElementById("skills");
+      if (skillsEl) {
+        ScrollTrigger.create({
+          trigger: skillsEl,
+          start: "top 55%",
+          end: "bottom 55%",
+          onEnter: () => triggerSceneChange(4),
+          onEnterBack: () => triggerSceneChange(4),
+        });
+      }
 
       // Subtle chapter clip-path wipe on desktop (lightweight fade on mobile)
       const chapterWrappers =
@@ -117,24 +140,28 @@ function App() {
     };
   }, [triggerSceneChange, isMobile, prefersReducedMotion]);
 
-  const handleChapterJump = useCallback((id: string, index: number) => {
-    triggerSceneChange(index);
-    const el = document.getElementById(id);
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [triggerSceneChange]);
+  const handleChapterJump = useCallback(
+    (id: string, index: number) => {
+      triggerSceneChange(index);
+      const el = document.getElementById(id);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    },
+    [triggerSceneChange]
+  );
 
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScrollProvider>
         <div
           ref={rootRef}
-          className="relative min-h-screen bg-[#050508] text-white-800"
+          className="relative min-h-screen bg-[#07070B] text-white-800"
         >
-          {/* Persistent Scene-Driven 3D Stage */}
+          {/* Persistent Per-Section Moving 3D Background Stage */}
           {webglSupported ? (
             <SceneErrorBoundary fallback={<StageFallback />}>
-              <SceneStage
+              <CinemaStage
                 sceneIndexRef={sceneIndexRef}
+                scrollProgressRef={scrollProgressRef}
                 prefersReducedMotion={prefersReducedMotion}
                 isMobile={isMobile}
                 dpr={dpr}
@@ -144,15 +171,15 @@ function App() {
             <StageFallback />
           )}
 
-          {/* Brief 0.35s cinematic scene-fade vignette when entering a new chapter */}
+          {/* Brief 0.35s cinematic vignette dip when switching chapters */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none fixed inset-0 z-20 bg-[#050508] transition-opacity duration-[350ms] ${
+            className={`pointer-events-none fixed inset-0 z-20 bg-[#07070B] transition-opacity duration-[350ms] ${
               isTransitioning ? "opacity-25" : "opacity-0"
             }`}
           />
 
-          {/* Compact floating 01 / 05 Chapter Indicator */}
+          {/* Compact floating 01 / 06 Chapter Indicator */}
           <ChapterIndicator
             activeIndex={activeChapter}
             onJump={handleChapterJump}
@@ -171,7 +198,6 @@ function App() {
             <ChapterDivider direction="left" />
             <div className="chapter-entry">
               <About />
-              <Skills />
             </div>
 
             <ChapterDivider direction="right" />
@@ -181,6 +207,7 @@ function App() {
 
             <ChapterDivider direction="left" />
             <div className="chapter-entry">
+              <Skills />
               <Experience />
               <Credentials />
             </div>

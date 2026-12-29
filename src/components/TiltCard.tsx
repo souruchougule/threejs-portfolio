@@ -30,7 +30,7 @@ export const TiltCard = ({
 
   const rotateX = useSpring(rawRotateX, { stiffness: 220, damping: 20 });
   const rotateY = useSpring(rawRotateY, { stiffness: 220, damping: 20 });
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.08) 40%, transparent 70%)`;
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(229, 9, 20, 0.2), rgba(245, 158, 11, 0.1) 42%, transparent 72%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !ref.current) return;

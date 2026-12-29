@@ -16,8 +16,8 @@ import { useScenePreferences } from "../hooks/useScenePreferences";
 gsap.registerPlugin(ScrollTrigger);
 
 const GlobeFallback = ({ location }: { location: string }) => (
-  <div className="flex h-60 w-full flex-col items-center justify-center rounded-2xl border border-white/10 bg-linear-to-br from-white/[0.04] via-transparent to-[#8B5CF6]/10 p-6 text-center">
-    <div className="mb-3 flex size-16 items-center justify-center rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4]">
+  <div className="flex h-60 w-full flex-col items-center justify-center rounded-2xl border border-white/10 bg-linear-to-br from-white/[0.04] via-transparent to-[#F59E0B]/10 p-6 text-center">
+    <div className="mb-3 flex size-16 items-center justify-center rounded-full border border-[#E50914]/35 bg-[#E50914]/12 text-[#F59E0B]">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -83,7 +83,7 @@ export const About = () => {
   return (
     <section ref={sectionRef} className="c-space my-24" id="about">
       <div className="about-reveal mb-10 space-y-2">
-        <p className="section-kicker">Profile</p>
+        <p className="section-kicker">Chapter 02 &middot; Profile</p>
         <h2 className="head-text">
           About <span className="text-accent-gradient">{profile.shortName}</span>
         </h2>
@@ -160,7 +160,7 @@ export const About = () => {
                       width={250}
                       backgroundColor="rgba(0, 0, 0, 0)"
                       showAtmosphere
-                      atmosphereColor="#06B6D4"
+                      atmosphereColor="#E50914"
                       globeImageUrl="/assets/earth-night.jpg"
                       bumpImageUrl="/assets/earth-topology.png"
                       labelsData={[
@@ -194,7 +194,7 @@ export const About = () => {
                 <div className="flex flex-wrap gap-3">
                   <MagneticButton
                     href="#contact"
-                    className="bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] text-white"
+                    className="bg-linear-to-r from-[#E50914] to-[#F59E0B] text-white shadow-[0_10px_30px_rgba(229,9,20,0.3)]"
                   >
                     Contact Me
                   </MagneticButton>
@@ -202,7 +202,7 @@ export const About = () => {
                     href={profile.resumeUrl}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="border border-white/15 bg-white/[0.04] text-white hover:border-[#06B6D4]/50"
+                    className="border border-white/15 bg-white/[0.04] text-white hover:border-[#F59E0B]/50"
                   >
                     Open Resume PDF
                   </MagneticButton>
@@ -231,7 +231,7 @@ export const About = () => {
 
                 <MagneticButton
                   onClick={handleCopy}
-                  className="w-full border border-white/15 bg-white/[0.05] text-white hover:border-[#06B6D4]/50"
+                  className="w-full border border-white/15 bg-white/[0.05] text-white hover:border-[#E50914]/60"
                 >
                   <img
                     src={hasCopied ? "/assets/tick.svg" : "/assets/copy.svg"}

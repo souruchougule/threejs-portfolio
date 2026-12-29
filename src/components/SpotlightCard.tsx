@@ -25,8 +25,8 @@ export const SpotlightCard = ({
   const mouseY = useMotionValue(0);
   const opacity = useMotionValue(0);
 
-  const borderGlow = useMotionTemplate`radial-gradient(360px circle at ${mouseX}px ${mouseY}px, rgba(6, 182, 212, 0.55), rgba(139, 92, 246, 0.35) 45%, transparent 75%)`;
-  const innerGlow = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(6, 182, 212, 0.08), rgba(139, 92, 246, 0.04) 45%, transparent 70%)`;
+  const borderGlow = useMotionTemplate`radial-gradient(360px circle at ${mouseX}px ${mouseY}px, rgba(229, 9, 20, 0.6), rgba(245, 158, 11, 0.38) 45%, transparent 75%)`;
+  const innerGlow = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(229, 9, 20, 0.08), rgba(245, 158, 11, 0.04) 45%, transparent 70%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !ref.current) return;
@@ -52,7 +52,6 @@ export const SpotlightCard = ({
         className
       )}
     >
-      {/* Mouse-tracking gradient border highlight */}
       {!prefersReducedMotion && (
         <>
           <motion.div

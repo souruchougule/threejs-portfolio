@@ -14,7 +14,7 @@ const NavItems = ({ onNavigate }: NavItemsProps) => (
       <li key={id} className="nav-li">
         <a
           href={href}
-          className="nav-li_a relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-linear-to-r after:from-[#06B6D4] after:to-[#8B5CF6] after:transition-all after:duration-200 hover:after:w-full"
+          className="nav-li_a relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-linear-to-r after:from-[#E50914] after:to-[#F59E0B] after:transition-all after:duration-200 hover:after:w-full"
           onClick={onNavigate}
         >
           {name}
@@ -37,7 +37,7 @@ export const Navbar = () => {
           {/* Zone 1: Single-line display wordmark */}
           <a
             href="#home"
-            className="whitespace-nowrap shrink-0 font-display text-lg font-bold tracking-tight text-white transition-colors hover:text-[#06B6D4]"
+            className="whitespace-nowrap shrink-0 font-display text-lg font-bold tracking-tight text-white transition-colors hover:text-[#E50914]"
           >
             {portfolioData.profile.shortName}
           </a>
@@ -54,7 +54,7 @@ export const Navbar = () => {
               target="_blank"
               rel="noreferrer noopener"
               strength={0.22}
-              className="border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white hover:border-[#06B6D4]/60 hover:bg-white/[0.08]"
+              className="border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white hover:border-[#E50914]/70 hover:bg-[#E50914]/15"
             >
               Resume
             </MagneticButton>

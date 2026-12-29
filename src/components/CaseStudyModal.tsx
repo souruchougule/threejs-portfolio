@@ -36,7 +36,7 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="case-study-title"
@@ -49,9 +49,8 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/12 bg-[#0b0d14] shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/12 bg-[#0b0b11] shadow-[0_30px_90px_rgba(0,0,0,0.9)]"
           >
-            {/* Preview Media */}
             <div className="relative aspect-video w-full overflow-hidden border-b border-white/10 bg-black">
               <video
                 src={project.texture}
@@ -63,14 +62,14 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#0b0d14] via-transparent to-black/30"
+                className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#0b0b11] via-transparent to-black/35"
               />
 
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close case study"
-                className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition-colors hover:border-[#06B6D4] hover:bg-black/80"
+                className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md transition-colors hover:border-[#E50914] hover:bg-black/85"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -85,13 +84,9 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
               </button>
             </div>
 
-            {/* Body */}
             <div className="space-y-6 p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3">
-                <div
-                  className="rounded-lg p-2.5"
-                  style={project.logoStyle}
-                >
+                <div className="rounded-lg p-2.5" style={project.logoStyle}>
                   <img
                     src={project.logo}
                     alt=""
@@ -118,14 +113,14 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
               </div>
 
               <div className="space-y-3 border-t border-white/8 pt-5">
-                <h4 className="font-display text-sm font-semibold tracking-wider text-[#06B6D4] uppercase">
+                <h4 className="font-display text-sm font-semibold tracking-wider text-[#F59E0B] uppercase">
                   Key Outcomes &amp; Approach
                 </h4>
                 <ul className="space-y-2.5 text-sm leading-relaxed text-white-700">
                   {project.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-3">
                       <span
-                        className="mt-2 size-1.5 shrink-0 rounded-full bg-linear-to-r from-[#06B6D4] to-[#8B5CF6]"
+                        className="mt-2 size-1.5 shrink-0 rounded-full bg-linear-to-r from-[#E50914] to-[#F59E0B]"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -140,7 +135,7 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
                     href={project.href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="btn bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] text-white hover:opacity-90"
+                    className="btn bg-[#E50914] text-white hover:bg-[#c80711]"
                   >
                     Open Live View
                   </a>

@@ -11,24 +11,24 @@ export const ChapterIndicator = ({
 }: ChapterIndicatorProps) => {
   const formattedCurrent = String(activeIndex + 1).padStart(2, "0");
   const formattedTotal = String(TOTAL_CHAPTERS).padStart(2, "0");
-  const activeLabel = CHAPTER_PRESETS[activeIndex]?.label ?? "";
+  const activeChapter = CHAPTER_PRESETS[activeIndex];
 
   return (
     <aside
       aria-label="Chapter navigation"
       className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 lg:right-6 lg:flex"
     >
-      {/* Compact numeric counter */}
-      <div className="rounded-lg border border-white/10 bg-[#050508]/75 px-3 py-1.5 text-right backdrop-blur-md">
+      <div className="rounded-lg border border-white/10 bg-[#07070B]/80 px-3 py-1.5 text-right backdrop-blur-md">
         <p className="font-display text-xs font-semibold tabular-nums tracking-wider text-white">
-          <span className="text-[#06B6D4]">{formattedCurrent}</span>
+          <span className="text-[#E50914]">{formattedCurrent}</span>
           <span className="mx-1 text-white-500">/</span>
           <span className="text-white-600">{formattedTotal}</span>
         </p>
-        <p className="mt-0.5 text-[11px] text-white-500">{activeLabel}</p>
+        <p className="mt-0.5 text-[11px] text-white-500">
+          {activeChapter?.label ?? ""}
+        </p>
       </div>
 
-      {/* Vertical chapter jump nodes */}
       <nav className="flex flex-col items-end gap-2.5 pr-1">
         {CHAPTER_PRESETS.map((chapter) => {
           const isActive = chapter.index === activeIndex;
@@ -53,7 +53,7 @@ export const ChapterIndicator = ({
               <span
                 className={`block rounded-full transition-all duration-300 ${
                   isActive
-                    ? "h-6 w-1.5 bg-linear-to-b from-[#06B6D4] to-[#8B5CF6] shadow-[0_0_10px_rgba(6,182,212,0.8)]"
+                    ? "h-6 w-1.5 bg-linear-to-b from-[#E50914] to-[#F59E0B] shadow-[0_0_12px_rgba(229,9,20,0.85)]"
                     : "h-2 w-1.5 bg-white/25 group-hover:bg-white/60"
                 }`}
               />

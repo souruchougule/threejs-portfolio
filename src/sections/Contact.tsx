@@ -56,18 +56,18 @@ export const Contact = () => {
   return (
     <section ref={sectionRef} className="c-space my-24" id="contact">
       <div className="contact-reveal relative overflow-hidden rounded-3xl glass-card px-6 py-16 sm:px-12 sm:py-20">
-        {/* Ambient cyan & violet glow */}
+        {/* Ambient crimson & warm amber glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[#06B6D4]/15 blur-[100px]"
+          className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[#E50914]/15 blur-[110px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full bg-[#8B5CF6]/15 blur-[100px]"
+          className="pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full bg-[#F59E0B]/14 blur-[110px]"
         />
 
         <div className="relative z-10 mx-auto max-w-2xl text-center">
-          <p className="section-kicker mb-3">Get In Touch</p>
+          <p className="section-kicker mb-3">Finale &middot; Get In Touch</p>
           <h2 className="head-text">
             {contactSection.heading.split(" ")[0]}{" "}
             <span className="text-accent-gradient">
@@ -88,7 +88,7 @@ export const Contact = () => {
               href={`mailto:${profile.email}?subject=${encodeURIComponent(
                 `Portfolio Inquiry — ${profile.fullName}`
               )}`}
-              className="min-w-44 bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] text-white shadow-[0_12px_36px_rgba(6,182,212,0.28)]"
+              className="min-w-44 bg-[#E50914] text-white shadow-[0_12px_36px_rgba(229,9,20,0.34)] hover:bg-[#f41621]"
             >
               <SocialIcon platform="email" className="size-4" />
               <span>{contactSection.primaryCta}</span>
@@ -96,7 +96,7 @@ export const Contact = () => {
 
             <MagneticButton
               onClick={handleCopyEmail}
-              className="min-w-44 border border-white/15 bg-white/[0.04] text-white hover:border-[#06B6D4]/50"
+              className="min-w-44 border border-white/15 bg-white/[0.04] text-white hover:border-[#F59E0B]/55"
             >
               <img
                 src={hasCopied ? "/assets/tick.svg" : "/assets/copy.svg"}
@@ -112,7 +112,7 @@ export const Contact = () => {
 
             <MagneticButton
               href={`tel:+91${profile.phone}`}
-              className="min-w-36 border border-white/15 bg-white/[0.04] text-white hover:border-[#8B5CF6]/50"
+              className="min-w-36 border border-white/15 bg-white/[0.04] text-white hover:border-[#E50914]/55"
             >
               <SocialIcon platform="phone" className="size-4" />
               <span>{contactSection.callLabel}</span>

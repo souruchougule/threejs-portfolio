@@ -56,7 +56,7 @@ export const Credentials = () => {
   return (
     <section ref={sectionRef} className="c-space my-24" id="education">
       <div className="cred-reveal mb-12 space-y-2">
-        <p className="section-kicker">Credentials</p>
+        <p className="section-kicker">Chapter 04 &middot; Credentials</p>
         <h2 className="head-text">
           Education &amp;{" "}
           <span className="text-accent-gradient">Certifications</span>
@@ -72,7 +72,7 @@ export const Credentials = () => {
           />
           <div
             aria-hidden="true"
-            className="edu-progress-line absolute bottom-2 left-3 top-2 w-0.5 rounded-full bg-linear-to-b from-[#06B6D4] via-[#60A5FA] to-[#8B5CF6] shadow-[0_0_16px_rgba(139,92,246,0.75)]"
+            className="edu-progress-line absolute bottom-2 left-3 top-2 w-0.5 rounded-full bg-linear-to-b from-[#E50914] via-[#F97316] to-[#F59E0B] shadow-[0_0_16px_rgba(245,158,11,0.7)]"
             style={{ transformOrigin: "top center" }}
           />
 
@@ -81,7 +81,7 @@ export const Credentials = () => {
               <div key={id} className="cred-reveal relative">
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[25px] top-7 size-3 rounded-full border-2 border-[#8B5CF6] bg-[#07070B] shadow-[0_0_12px_rgba(139,92,246,0.85)] sm:-left-[33px]"
+                  className="absolute -left-[25px] top-7 size-3 rounded-full border-2 border-[#F59E0B] bg-[#07070B] shadow-[0_0_12px_rgba(245,158,11,0.85)] sm:-left-[33px]"
                 />
 
                 <SpotlightCard className="p-6 sm:p-7">

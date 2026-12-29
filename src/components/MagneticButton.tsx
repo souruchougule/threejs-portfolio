@@ -9,7 +9,7 @@ import { useRef, type MouseEvent, type PropsWithChildren } from "react";
 import { cn } from "../lib/utils";
 
 interface MagneticButtonProps {
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   href?: string;
   target?: "_blank" | "_self";
   rel?: string;

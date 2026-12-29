@@ -37,7 +37,7 @@ export const Skills = () => {
   return (
     <section ref={sectionRef} className="c-space my-24" id="skills">
       <div className="mb-12 space-y-2">
-        <p className="section-kicker">Capabilities</p>
+        <p className="section-kicker">Chapter 04 &middot; Capabilities</p>
         <h2 className="head-text">
           Skills &amp; <span className="text-accent-gradient">Expertise</span>
         </h2>
@@ -66,7 +66,7 @@ export const Skills = () => {
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-2 size-1.5 shrink-0 rounded-full bg-linear-to-r from-[#06B6D4] to-[#8B5CF6]"
+                        className="mt-2 size-1.5 shrink-0 rounded-full bg-linear-to-r from-[#E50914] to-[#F59E0B]"
                       />
                       <span>{skill}</span>
                     </li>

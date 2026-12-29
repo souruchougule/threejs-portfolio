@@ -188,11 +188,17 @@ export const StoryVideo = () => {
     <section
       ref={sectionRef}
       id="story"
-      className="c-space my-24"
+      className="relative c-space my-24"
     >
+      {/* Subtle radial vignette pulse synced with the depth-of-field light ribbons scene */}
+      <div
+        aria-hidden="true"
+        className="vignette-pulse pointer-events-none absolute -inset-x-8 -inset-y-12 -z-10 rounded-[3rem] bg-[radial-gradient(ellipse_65%_55%_at_40%_50%,rgba(229,9,20,0.14),rgba(245,158,11,0.06)_45%,transparent_75%)]"
+      />
+
       <div className="story-reveal mb-12 flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <p className="section-kicker">Visual Walkthrough</p>
+          <p className="section-kicker">Chapter 01 &middot; Visual Walkthrough</p>
           <h2 className="head-text">
             {storyVideo.sectionTitle.split(" ").slice(0, -2).join(" ")}{" "}
             <span className="text-accent-gradient">
@@ -214,7 +220,7 @@ export const StoryVideo = () => {
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
         {/* Left: 9:16 Vertical Story Reel Frame */}
         <div className="story-reveal flex justify-center lg:col-span-5">
-          <div className="relative aspect-[9/16] w-full max-w-[330px] overflow-hidden rounded-[2rem] border border-white/15 bg-[#0a0b12] shadow-[0_30px_90px_rgba(0,0,0,0.75)] sm:max-w-[350px]">
+          <div className="relative aspect-[9/16] w-full max-w-[330px] overflow-hidden rounded-[2rem] border border-white/15 bg-[#0A0A10] shadow-[0_30px_90px_rgba(229,9,20,0.18)] sm:max-w-[350px]">
             {/* Media Layer */}
             {isMp4 ? (
               <video
@@ -451,8 +457,8 @@ export const StoryVideo = () => {
                   onClick={() => handleSelectChapter(index)}
                   className={`rounded-lg border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive
-                      ? "border-transparent bg-white text-[#050508]"
-                      : "border-white/12 bg-white/[0.03] text-white-600 hover:border-white/25 hover:text-white"
+                      ? "border-transparent bg-[#E50914] text-white shadow-[0_6px_24px_rgba(229,9,20,0.35)]"
+                      : "border-white/12 bg-white/[0.03] text-white-600 hover:border-[#F59E0B]/40 hover:text-white"
                   }`}
                 >
                   {chapter.title}

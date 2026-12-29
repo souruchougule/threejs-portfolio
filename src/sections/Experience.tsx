@@ -1,59 +1,19 @@
 import { useGSAP } from "@gsap/react";
-import { OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Suspense, useRef, useState } from "react";
+import { useRef } from "react";
 
-import {
-  CanvasLoader,
-  CanvasLoaderOverlay,
-} from "../components/CanvasLoader";
-import { Developer } from "../components/Developer";
-import { SceneErrorBoundary } from "../components/SceneErrorBoundary";
 import { SpotlightCard } from "../components/SpotlightCard";
-import {
-  portfolioData,
-  type DeveloperAnimation,
-} from "../data/portfolioData";
+import { portfolioData } from "../data/portfolioData";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const ExperienceAvatarFallback = ({
-  avatarUrl,
-  avatarAlt,
-  fullName,
-  role,
-}: {
-  avatarUrl: string;
-  avatarAlt: string;
-  fullName: string;
-  role: string;
-}) => (
-  <div className="flex h-full min-h-[20rem] flex-col items-center justify-center p-8 text-center">
-    <div className="relative mb-5 overflow-hidden rounded-2xl border border-white/15">
-      <img
-        src={avatarUrl}
-        alt={avatarAlt}
-        referrerPolicy="no-referrer"
-        className="h-64 w-52 object-cover object-top"
-      />
-    </div>
-    <p className="font-display text-lg font-semibold text-white">{fullName}</p>
-    <p className="mt-1 text-sm text-white-600">{role}</p>
-  </div>
-);
 
 export const Experience = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const { experience, profile } = portfolioData;
-  const { canRender3D, prefersReducedMotion, dpr } = useScenePreferences();
-
-  const [animationName, setAnimationName] =
-    useState<DeveloperAnimation>("idle");
-  const [isSceneLoading, setIsSceneLoading] = useState(false);
+  const { prefersReducedMotion } = useScenePreferences();
 
   useGSAP(
     () => {
@@ -80,7 +40,7 @@ export const Experience = () => {
       gsap.from(".exp-item", {
         x: 24,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.75,
         stagger: 0.14,
         ease: "power3.out",
         scrollTrigger: {
@@ -95,84 +55,32 @@ export const Experience = () => {
 
   return (
     <section ref={sectionRef} className="c-space my-24" id="work">
-      <div className="mb-12 space-y-2">
-        <p className="section-kicker">Career Path</p>
-        <h2 className="head-text">
-          Work <span className="text-accent-gradient">Experience</span>
-        </h2>
-      </div>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Sticky Chapter Summary Column */}
+        <div className="lg:col-span-4">
+          <div className="space-y-5 lg:sticky lg:top-28">
+            <p className="section-kicker">Chapter 04 &middot; Career Path</p>
+            <h2 className="head-text">
+              Work <span className="text-accent-gradient">Experience</span>
+            </h2>
+            <p className="text-sm leading-relaxed text-white-600 sm:text-base">
+              Hands-on operational MIS reporting, retail campaign analytics, and
+              B2B market research across logistics, media, and growth teams.
+            </p>
 
-      <div className="work-container">
-        {/* Sticky 3D Developer Avatar */}
-        <div className="work-canvas relative min-h-[24rem] overflow-hidden lg:sticky lg:top-24 lg:h-[32rem]">
-          {canRender3D ? (
-            <SceneErrorBoundary
-              fallback={
-                <ExperienceAvatarFallback
-                  avatarUrl={profile.avatarUrl}
-                  avatarAlt={profile.avatarAlt}
-                  fullName={profile.fullName}
-                  role={profile.role}
-                />
-              }
-            >
-              <CanvasLoaderOverlay visible={isSceneLoading} />
-
-              <Canvas
-                dpr={dpr}
-                gl={{ antialias: true, powerPreference: "high-performance" }}
-              >
-                <ambientLight intensity={5.5} />
-                <spotLight
-                  position={[10, 10, 10]}
-                  angle={0.18}
-                  penumbra={1}
-                  color="#E0F2FE"
-                />
-                <pointLight
-                  position={[-6, 3, 4]}
-                  intensity={22}
-                  color="#06B6D4"
-                />
-                <pointLight
-                  position={[6, 2, -3]}
-                  intensity={22}
-                  color="#8B5CF6"
-                />
-                <directionalLight position={[10, 10, 10]} intensity={1} />
-
-                <OrbitControls
-                  enableZoom={false}
-                  maxPolarAngle={Math.PI / 2}
-                />
-
-                <Suspense
-                  fallback={
-                    <CanvasLoader onLoadingChange={setIsSceneLoading} />
-                  }
-                >
-                  <Developer
-                    position-y={-3}
-                    scale={3}
-                    animationName={
-                      prefersReducedMotion ? "idle" : animationName
-                    }
-                  />
-                </Suspense>
-              </Canvas>
-            </SceneErrorBoundary>
-          ) : (
-            <ExperienceAvatarFallback
-              avatarUrl={profile.avatarUrl}
-              avatarAlt={profile.avatarAlt}
-              fullName={profile.fullName}
-              role={profile.role}
-            />
-          )}
+            <div className="border-t border-white/10 pt-5">
+              <p className="font-display text-3xl font-bold tabular-nums text-white">
+                {String(experience.length).padStart(2, "0")}
+              </p>
+              <p className="mt-1 text-xs tracking-wide text-white-500">
+                Roles spanning {profile.location}
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Scroll-Progress Experience Timeline */}
-        <div ref={timelineRef} className="relative pl-8 lg:col-span-8 sm:pl-10">
+        {/* Glowing Crimson-to-Gold Scroll-Progress Timeline */}
+        <div ref={timelineRef} className="relative pl-8 sm:pl-10 lg:col-span-8">
           {/* Base rail */}
           <div
             aria-hidden="true"
@@ -181,14 +89,13 @@ export const Experience = () => {
           {/* Glowing ScrollTrigger progress line */}
           <div
             aria-hidden="true"
-            className="exp-progress-line absolute bottom-2 left-3 top-2 w-0.5 rounded-full bg-linear-to-b from-[#06B6D4] via-[#60A5FA] to-[#8B5CF6] shadow-[0_0_16px_rgba(6,182,212,0.75)]"
+            className="exp-progress-line absolute bottom-2 left-3 top-2 w-0.5 rounded-full bg-linear-to-b from-[#E50914] via-[#F97316] to-[#F59E0B] shadow-[0_0_18px_rgba(229,9,20,0.75)]"
             style={{ transformOrigin: "top center" }}
           />
 
           <div className="space-y-6">
             {experience.map(
               ({
-                animation,
                 company,
                 duration,
                 highlights,
@@ -197,17 +104,11 @@ export const Experience = () => {
                 role,
                 summary,
               }) => (
-                <div
-                  key={id}
-                  className="exp-item relative"
-                  onClick={() => setAnimationName(animation)}
-                  onPointerOver={() => setAnimationName(animation)}
-                  onPointerOut={() => setAnimationName("idle")}
-                >
+                <div key={id} className="exp-item relative">
                   {/* Timeline node */}
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[25px] top-7 size-3 rounded-full border-2 border-[#06B6D4] bg-[#07070B] shadow-[0_0_12px_rgba(6,182,212,0.8)] sm:-left-[33px]"
+                    className="absolute -left-[25px] top-7 size-3 rounded-full border-2 border-[#E50914] bg-[#07070B] shadow-[0_0_14px_rgba(229,9,20,0.85)] sm:-left-[33px]"
                   />
 
                   <SpotlightCard className="p-6 sm:p-7">
@@ -217,7 +118,7 @@ export const Experience = () => {
                           <h3 className="font-display text-xl font-bold text-white">
                             {company}
                           </h3>
-                          <p className="mt-0.5 text-sm font-medium text-[#06B6D4]">
+                          <p className="mt-0.5 text-sm font-medium text-[#F59E0B]">
                             {role}
                           </p>
                         </div>
@@ -235,7 +136,7 @@ export const Experience = () => {
                           <li key={item} className="flex items-start gap-2.5">
                             <span
                               aria-hidden="true"
-                              className="mt-2 size-1 shrink-0 rounded-full bg-white-500"
+                              className="mt-2 size-1 shrink-0 rounded-full bg-[#E50914]"
                             />
                             <span className="leading-relaxed">{item}</span>
                           </li>
