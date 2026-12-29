@@ -86,25 +86,14 @@ export interface SocialLinkItem {
   readonly label: string;
 }
 
-export type StoryVideoType = "mp4" | "youtube";
-
-export interface StoryChapter {
-  readonly id: string;
-  readonly timeRange: string;
-  readonly title: string;
-  readonly caption: string;
-  readonly accentColor: string;
-}
-
-export interface StoryVideoConfig {
+export interface IntroVideoConfig {
   readonly enabled: boolean;
-  readonly sectionTitle: string;
-  readonly subtitle: string;
-  readonly videoType: StoryVideoType;
-  /** Paste a local Veo/Flow .mp4 path (e.g. "/videos/story.mp4") or YouTube URL. */
+  readonly title: string;
+  /** Paste a local .mp4 path (e.g. "/videos/resume-intro.mp4") or direct video URL. */
   readonly videoUrl: string;
   readonly posterUrl: string;
-  readonly chapters: readonly StoryChapter[];
+  /** Optional plain-text transcript or captions. */
+  readonly transcript: string;
 }
 
 export interface PortfolioData {
@@ -152,7 +141,7 @@ export interface PortfolioData {
     readonly copiedLabel: string;
     readonly callLabel: string;
   };
-  readonly storyVideo: StoryVideoConfig;
+  readonly introVideo: IntroVideoConfig;
 }
 
 export const portfolioData: PortfolioData = {
@@ -443,39 +432,20 @@ export const portfolioData: PortfolioData = {
     callLabel: "Call",
   },
 
-  storyVideo: {
+  introVideo: {
     enabled: true,
-    sectionTitle: "My Story in 60 Seconds",
-    subtitle: "A quick visual walkthrough of my work, mindset, and impact.",
-    videoType: "mp4",
+    title: "Resume in Motion",
     videoUrl: "",
     posterUrl:
       "/assets/aistudio/WhatsApp_Image_2026-12-27_at_18.36.25_f42e66b0.jpeg",
-    chapters: [
-      {
-        id: "story-who-i-am",
-        timeRange: "0:00 – 0:20",
-        title: "01. Who I Am",
-        caption:
-          "Data Analyst with an MBA in Business Analytics & Marketing from PES University and a B.Sc. in Mathematics, Physics & Chemistry — based in Bengaluru and fluent in English, Hindi, Kannada, and Marathi.",
-        accentColor: "#06B6D4",
-      },
-      {
-        id: "story-impact",
-        timeRange: "0:20 – 0:42",
-        title: "02. Operational & Data Impact",
-        caption:
-          "Managing daily and two-hourly MIS reporting at Shadowfax across hub-level KPIs, after analyzing 50+ retail search campaigns at Target and organizing 4,000+ B2B prospect records at NextWealth.",
-        accentColor: "#8B5CF6",
-      },
-      {
-        id: "story-next",
-        timeRange: "0:42 – 1:00",
-        title: "03. What I Build Next",
-        caption:
-          "Combining SQL, BigQuery, Python, Advanced Excel, Power BI, Tableau, and Looker Studio to turn raw operational datasets into clear dashboards, RCA insights, and faster business decisions.",
-        accentColor: "#38BDF8",
-      },
-    ],
+    transcript: `Hi, I'm Sourabh Chougule — a Data Analyst based in Bengaluru specializing in MIS Reporting, Business Operations, and KPI Monitoring. I hold an MBA in Business Analytics and Marketing from PES University, built on a Bachelor of Science in Mathematics, Physics, and Chemistry from Rani Chennema University.
+
+As an MIS Analyst in SP&A at Shadowfax Technologies, I manage daily and two-hourly MIS reports tracking shipment volumes, hub-level clearance, and delivery performance. I extract, consolidate, and validate raw CSV files using Advanced Excel, Power Query, and Pivot Tables, monitor metrics like FAD, clearance rate, and FOFD, and coordinate with Hub Incharges to drive root-cause analysis.
+
+Previously at Target in India Cooperation, I analyzed over 50 retail search advertising campaigns across CTR, CPC, impressions, conversions, and ROAS, delivering recurring daily and weekly reports with strict validation checks. Before that, as a Marketing Intern at NextWealth Entrepreneurs, I researched and structured 4,000+ B2B prospect records using Apollo.io and ZoomInfo to power targeted outreach and pre-sales research.
+
+On the project side, I developed a Netflix Subscription Churn Analysis using Python and logistic regression — covering exploratory data analysis, feature engineering, hypothesis validation, and executive dashboards. I also completed the X-Culture Global Collaboration Project, working with an international team on market research and business expansion strategy.
+
+My toolkit brings together Advanced Excel, Power Query, SQL, BigQuery, Python (Pandas, NumPy, Matplotlib), Power BI, Tableau, and Looker Studio. I communicate fluently in English, Hindi, Kannada, and Marathi, and I'm open to Data Analyst, MIS Reporting, and Business Operations roles where clear data turns directly into operational decisions.`,
   },
 };

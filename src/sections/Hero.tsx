@@ -5,6 +5,7 @@ import { useRef } from "react";
 
 import { MagneticButton } from "../components/MagneticButton";
 import { TiltCard } from "../components/TiltCard";
+import { TOTAL_CHAPTERS } from "../data/chapters";
 import { portfolioData } from "../data/portfolioData";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 
@@ -111,7 +112,7 @@ export const Hero = () => {
           {/* Primary + Secondary Cinema CTAs */}
           <div className="hero-fade mt-2 flex flex-wrap items-center gap-3.5">
             <MagneticButton
-              href="#story"
+              href="#intro-video"
               className="min-w-44 bg-[#E50914] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_rgba(229,9,20,0.38)] hover:bg-[#f41621]"
             >
               <svg
@@ -170,7 +171,7 @@ export const Hero = () => {
                   <p className="text-xs text-white-600">{profile.availability}</p>
                 </div>
                 <span className="font-display text-xs font-semibold tabular-nums text-[#F59E0B]">
-                  01 / 06
+                  01 / {String(TOTAL_CHAPTERS).padStart(2, "0")}
                 </span>
               </div>
             </div>

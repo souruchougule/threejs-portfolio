@@ -1,5 +1,6 @@
 export interface ChapterPreset {
   readonly index: number;
+  readonly sceneSlot: number;
   readonly id: string;
   readonly episodeLabel: string;
   readonly label: string;
@@ -10,6 +11,7 @@ export interface ChapterPreset {
 export const CHAPTER_PRESETS: readonly ChapterPreset[] = [
   {
     index: 0,
+    sceneSlot: 0,
     id: "home",
     episodeLabel: "Opening",
     label: "Hero",
@@ -18,14 +20,16 @@ export const CHAPTER_PRESETS: readonly ChapterPreset[] = [
   },
   {
     index: 1,
-    id: "story",
+    sceneSlot: 1,
+    id: "intro-video",
     episodeLabel: "Chapter 01",
-    label: "Story",
+    label: "Intro",
     primaryColor: "#E50914",
     secondaryColor: "#F59E0B",
   },
   {
     index: 2,
+    sceneSlot: 2,
     id: "about",
     episodeLabel: "Chapter 02",
     label: "About",
@@ -34,6 +38,7 @@ export const CHAPTER_PRESETS: readonly ChapterPreset[] = [
   },
   {
     index: 3,
+    sceneSlot: 3,
     id: "projects",
     episodeLabel: "Chapter 03",
     label: "Projects",
@@ -42,6 +47,7 @@ export const CHAPTER_PRESETS: readonly ChapterPreset[] = [
   },
   {
     index: 4,
+    sceneSlot: 4,
     id: "work",
     episodeLabel: "Chapter 04",
     label: "Experience",
@@ -50,6 +56,7 @@ export const CHAPTER_PRESETS: readonly ChapterPreset[] = [
   },
   {
     index: 5,
+    sceneSlot: 5,
     id: "contact",
     episodeLabel: "Finale",
     label: "Contact",
@@ -59,3 +66,4 @@ export const CHAPTER_PRESETS: readonly ChapterPreset[] = [
 ] as const;
 
 export const TOTAL_CHAPTERS = CHAPTER_PRESETS.length;
+export const TOTAL_SCENE_SLOTS = 6;

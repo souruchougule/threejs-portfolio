@@ -8,6 +8,7 @@ import { ChapterIndicator } from "./components/ChapterIndicator";
 import { CinemaStage } from "./components/CinemaStage";
 import { SceneErrorBoundary } from "./components/SceneErrorBoundary";
 import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
+import { VideoSeoSchema } from "./components/VideoSeoSchema";
 import { CHAPTER_PRESETS } from "./data/chapters";
 import { useScenePreferences } from "./hooks/useScenePreferences";
 import { About } from "./sections/About";
@@ -16,10 +17,10 @@ import { Credentials } from "./sections/Credentials";
 import { Experience } from "./sections/Experience";
 import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
+import { IntroVideo } from "./sections/IntroVideo";
 import { Navbar } from "./sections/Navbar";
 import { Projects } from "./sections/Projects";
 import { Skills } from "./sections/Skills";
-import { StoryVideo } from "./sections/StoryVideo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -179,6 +180,9 @@ function App() {
             }`}
           />
 
+          {/* SEO VideoObject structured data */}
+          <VideoSeoSchema />
+
           {/* Compact floating 01 / 06 Chapter Indicator */}
           <ChapterIndicator
             activeIndex={activeChapter}
@@ -192,7 +196,7 @@ function App() {
 
             <ChapterDivider direction="right" />
             <div className="chapter-entry">
-              <StoryVideo />
+              <IntroVideo />
             </div>
 
             <ChapterDivider direction="left" />

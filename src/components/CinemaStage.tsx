@@ -2,7 +2,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 
-import { TOTAL_CHAPTERS } from "../data/chapters";
+import { CHAPTER_PRESETS, TOTAL_SCENE_SLOTS } from "../data/chapters";
 import { EmberScene } from "./scenes/EmberScene";
 import { FloatingPlanesScene } from "./scenes/FloatingPlanesScene";
 import { HorizonStarsScene } from "./scenes/HorizonStarsScene";
@@ -38,7 +38,7 @@ const CinemaDirector = ({
 }: DirectorProps) => {
   const spriteTexture = useMemo(() => createGlowSpriteTexture(), []);
   const weightsRef = useRef<number[]>(
-    Array.from({ length: TOTAL_CHAPTERS }, (_, i) => (i === 0 ? 1 : 0))
+    Array.from({ length: TOTAL_SCENE_SLOTS }, (_, i) => (i === 0 ? 1 : 0))
   );
 
   useEffect(() => {
@@ -49,15 +49,16 @@ const CinemaDirector = ({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    const active = Math.max(
+    const activeChapter = Math.max(
       0,
-      Math.min(TOTAL_CHAPTERS - 1, sceneIndexRef.current)
+      Math.min(CHAPTER_PRESETS.length - 1, sceneIndexRef.current)
     );
+    const activeSlot = CHAPTER_PRESETS[activeChapter]?.sceneSlot ?? 0;
     const alpha = 1 - Math.exp(-(prefersReducedMotion ? 12 : 3.2) * dt);
 
     const w = weightsRef.current;
-    for (let i = 0; i < TOTAL_CHAPTERS; i++) {
-      const target = i === active ? 1 : 0;
+    for (let i = 0; i < TOTAL_SCENE_SLOTS; i++) {
+      const target = i === activeSlot ? 1 : 0;
       w[i] = THREE.MathUtils.lerp(w[i], target, alpha);
       if (Math.abs(w[i] - target) < 0.004) w[i] = target;
     }
@@ -91,7 +92,7 @@ const SceneWeightsBridge = ({
   isLowDetail,
 }: SceneWeightsBridgeProps) => {
   const [weights, setWeights] = useState<number[]>(() =>
-    Array.from({ length: TOTAL_CHAPTERS }, (_, i) => (i === 0 ? 1 : 0))
+    Array.from({ length: TOTAL_SCENE_SLOTS }, (_, i) => (i === 0 ? 1 : 0))
   );
   const lastSnapshot = useRef("");
 
