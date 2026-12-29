@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
 import { usePortfolio } from "../context/PortfolioContext";
@@ -19,10 +19,12 @@ import {
   sanitizeUrl,
   serializePortfolioDataToTs,
 } from "../lib/portfolioEditor";
+import { resolveIntroVideoSource } from "../lib/videoUrl";
 import { CompanyLogo } from "./CompanyLogo";
 
 type EditorTab =
   | "chapters"
+  | "intro-video"
   | "about"
   | "skills"
   | "experience"
@@ -33,6 +35,7 @@ type EditorTab =
 
 const TABS: readonly { id: EditorTab; label: string }[] = [
   { id: "chapters", label: "Chapters" },
+  { id: "intro-video", label: "Intro Video" },
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "experience", label: "Experience" },
@@ -58,6 +61,9 @@ export const LiveEditModal = () => {
     data,
     hasLocalChanges,
     isEditorOpen,
+    localIntroVideoPreview,
+    setLocalIntroVideoFile,
+    clearLocalIntroVideoPreview,
     closeEditor,
     lockOwner,
     updateData,
@@ -66,6 +72,33 @@ export const LiveEditModal = () => {
 
   const [activeTab, setActiveTab] = useState<EditorTab>("chapters");
   const [confirmReset, setConfirmReset] = useState(false);
+  const videoFileInputRef = useRef<HTMLInputElement>(null);
+
+  const resolvedIntroPreview = useMemo(
+    () =>
+      resolveIntroVideoSource(
+        localIntroVideoPreview?.url ?? data.introVideo.videoUrl
+      ),
+    [localIntroVideoPreview?.url, data.introVideo.videoUrl]
+  );
+
+  const handleLocalVideoFileChange = (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0] ?? null;
+    if (!file) return;
+    setLocalIntroVideoFile(file);
+    toast.success(`Previewing "${file.name}" for this session`);
+    event.target.value = "";
+  };
+
+  const handleClearLocalVideo = () => {
+    clearLocalIntroVideoPreview();
+    if (videoFileInputRef.current) {
+      videoFileInputRef.current.value = "";
+    }
+    toast.success("Cleared local video preview");
+  };
 
   useEffect(() => {
     if (!isEditorOpen) return;
@@ -299,7 +332,7 @@ export const LiveEditModal = () => {
                 <p className="mt-0.5 text-xs text-white-500">
                   Changes persist in browser localStorage. Use Export TS to
                   update <code className="text-white-700">portfolioData.ts</code>{" "}
-                  for GitHub. Shortcut: <kbd className="text-white-700">Ctrl+Shift+E</kbd>
+                  for GitHub.
                 </p>
               </div>
 
@@ -354,7 +387,7 @@ export const LiveEditModal = () => {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                       isActive
                         ? "bg-[#E50914] text-white"
                         : "text-white-600 hover:bg-white/[0.06] hover:text-white"
@@ -513,6 +546,220 @@ export const LiveEditModal = () => {
                         </div>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "intro-video" && (
+                <div className="space-y-5">
+                  <div className="space-y-4 rounded-xl border border-white/12 bg-white/[0.03] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="font-display text-sm font-semibold text-white">
+                          Chapter 01 · Intro Video
+                        </h3>
+                        <p className="mt-0.5 text-xs text-white-500">
+                          Supports local paths (<code>/intro.mp4</code>), direct{" "}
+                          <code>.mp4</code> URLs, or YouTube links.
+                        </p>
+                      </div>
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white-700">
+                        <input
+                          type="checkbox"
+                          checked={data.introVideo.enabled}
+                          onChange={(e) =>
+                            updateData((prev) => ({
+                              ...prev,
+                              introVideo: {
+                                ...prev.introVideo,
+                                enabled: e.target.checked,
+                              },
+                            }))
+                          }
+                          className="size-4 accent-[#E50914]"
+                        />
+                        Enabled
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="editor-intro-title"
+                          className={labelClass}
+                        >
+                          Title
+                        </label>
+                        <input
+                          id="editor-intro-title"
+                          type="text"
+                          value={data.introVideo.title}
+                          onChange={(e) =>
+                            updateData((prev) => ({
+                              ...prev,
+                              introVideo: {
+                                ...prev.introVideo,
+                                title: e.target.value,
+                              },
+                            }))
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="editor-intro-poster"
+                          className={labelClass}
+                        >
+                          Poster URL
+                        </label>
+                        <input
+                          id="editor-intro-poster"
+                          type="text"
+                          value={data.introVideo.posterUrl}
+                          placeholder="/assets/..."
+                          onChange={(e) =>
+                            updateData((prev) => ({
+                              ...prev,
+                              introVideo: {
+                                ...prev.introVideo,
+                                posterUrl: e.target.value,
+                              },
+                            }))
+                          }
+                          className={inputClass}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="editor-intro-url"
+                        className={labelClass}
+                      >
+                        Video URL (<code>/intro.mp4</code>, direct{" "}
+                        <code>.mp4</code>, or YouTube link)
+                      </label>
+                      <input
+                        id="editor-intro-url"
+                        type="text"
+                        value={data.introVideo.videoUrl}
+                        placeholder="/intro.mp4 or https://youtu.be/..."
+                        onChange={(e) =>
+                          updateData((prev) => ({
+                            ...prev,
+                            introVideo: {
+                              ...prev.introVideo,
+                              videoUrl: e.target.value,
+                            },
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="editor-intro-transcript"
+                        className={labelClass}
+                      >
+                        Transcript (optional)
+                      </label>
+                      <textarea
+                        id="editor-intro-transcript"
+                        rows={4}
+                        value={data.introVideo.transcript}
+                        placeholder="Optional plain-text transcript or captions..."
+                        onChange={(e) =>
+                          updateData((prev) => ({
+                            ...prev,
+                            introVideo: {
+                              ...prev.introVideo,
+                              transcript: e.target.value,
+                            },
+                          }))
+                        }
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Local .mp4 File Picker for Session-Only Preview */}
+                  <div className="space-y-3 rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/[0.05] p-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <label
+                          htmlFor="editor-intro-file"
+                          className="block font-display text-sm font-semibold text-white"
+                        >
+                          Preview a local video file
+                        </label>
+                        <p className="text-xs leading-relaxed text-white-600">
+                          Local file previews are session-only and are never
+                          saved to <code>localStorage</code> or exported into{" "}
+                          <code>portfolioData.ts</code>. For permanent hosting
+                          after deployment, place your <code>.mp4</code> inside{" "}
+                          <code>public/</code> (e.g., <code>/intro.mp4</code>)
+                          or paste a hosted or Unlisted YouTube URL into{" "}
+                          <strong>Video URL</strong> above, then export{" "}
+                          <code>portfolioData.ts</code>.
+                        </p>
+                      </div>
+                      {localIntroVideoPreview && (
+                        <button
+                          type="button"
+                          onClick={handleClearLocalVideo}
+                          className={`shrink-0 ${dangerBtnClass}`}
+                        >
+                          Clear preview
+                        </button>
+                      )}
+                    </div>
+
+                    <input
+                      ref={videoFileInputRef}
+                      id="editor-intro-file"
+                      type="file"
+                      accept="video/mp4,video/*"
+                      onChange={handleLocalVideoFileChange}
+                      className="block w-full cursor-pointer rounded-lg border border-white/12 bg-[#0b0b12] px-3 py-2 text-xs text-white-600 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#E50914] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#c50711]"
+                    />
+
+                    {localIntroVideoPreview && (
+                      <p className="text-xs text-[#F59E0B]">
+                        Session preview active:{" "}
+                        <span className="font-medium text-white">
+                          {localIntroVideoPreview.fileName}
+                        </span>
+                      </p>
+                    )}
+
+                    {resolvedIntroPreview.kind !== "empty" && (
+                      <div className="overflow-hidden rounded-lg border border-white/12 bg-black">
+                        <div className="aspect-video w-full">
+                          {resolvedIntroPreview.kind === "youtube" ? (
+                            <iframe
+                              src={resolvedIntroPreview.src}
+                              title={`Preview — ${data.introVideo.title}`}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="size-full border-0"
+                            />
+                          ) : (
+                            <video
+                              key={resolvedIntroPreview.src}
+                              src={resolvedIntroPreview.src}
+                              poster={data.introVideo.posterUrl}
+                              controls
+                              playsInline
+                              preload="metadata"
+                              className="size-full object-cover"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

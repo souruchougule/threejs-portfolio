@@ -6,9 +6,10 @@ import { LiveEditModal } from "./LiveEditModal";
 
 /**
  * Renders zero edit-related DOM nodes for normal visitors.
- * Only mounts the passcode unlock prompt when triggered via Ctrl+Shift+E /
- * Cmd+Shift+E or #studio-unlock, and only mounts LiveEditModal after the
- * SHA-256 passcode check succeeds for the current browser tab session.
+ * Only mounts the passcode unlock prompt when triggered via the hidden gesture
+ * on the navbar brand wordmark (5 rapid clicks in 2s or 2s press-and-hold),
+ * and only mounts LiveEditModal after the SHA-256 passcode check succeeds for
+ * the current browser tab session.
  */
 export const OwnerGate = () => {
   const {
@@ -23,9 +24,11 @@ export const OwnerGate = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const [isChecking, setIsChecking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const openedAtRef = useRef<number>(0);
 
   useEffect(() => {
     if (!isUnlockPromptOpen) return;
+    openedAtRef.current = Date.now();
 
     const timer = window.setTimeout(() => {
       inputRef.current?.focus();
@@ -50,6 +53,11 @@ export const OwnerGate = () => {
     setPasscode("");
     setErrorMsg("");
     closeUnlockPrompt();
+  };
+
+  const handleBackdropClick = () => {
+    if (Date.now() - openedAtRef.current < 350) return;
+    handleClosePrompt();
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -89,7 +97,7 @@ export const OwnerGate = () => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18 }}
-        onClick={handleClosePrompt}
+        onClick={handleBackdropClick}
         className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
         role="dialog"
         aria-modal="true"

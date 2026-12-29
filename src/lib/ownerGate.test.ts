@@ -27,9 +27,10 @@ void test("constantTimeHexEqual rejects mismatched lengths and values", () => {
   assert.equal(constantTimeHexEqual("", ""), false);
 });
 
-void test("verifyOwnerPasscode accepts matching hash and rejects empty or wrong values", async () => {
+void test("verifyOwnerPasscode trims input, accepts matching hash, and rejects empty or wrong values", async () => {
   const sampleHash = await hashPasscodeSha256("my-secret");
   assert.equal(await verifyOwnerPasscode("my-secret", sampleHash), true);
+  assert.equal(await verifyOwnerPasscode("  my-secret  ", sampleHash), true);
   assert.equal(await verifyOwnerPasscode("wrong-secret", sampleHash), false);
   assert.equal(await verifyOwnerPasscode("   ", sampleHash), false);
 });

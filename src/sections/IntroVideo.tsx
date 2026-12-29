@@ -8,6 +8,7 @@ import { SafeImage } from "../components/SafeImage";
 import { usePortfolio } from "../context/PortfolioContext";
 import { useDocumentVisible } from "../hooks/useDocumentVisible";
 import { useScenePreferences } from "../hooks/useScenePreferences";
+import { resolveIntroVideoSource } from "../lib/videoUrl";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,17 +19,23 @@ export const IntroVideo = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
   const isPageVisible = useDocumentVisible();
-  const { data } = usePortfolio();
+  const { data, localIntroVideoPreview } = usePortfolio();
   const { introVideo, profile } = data;
 
-  const trimmedUrl = introVideo.videoUrl.trim();
-  const hasVideo = trimmedUrl.length > 0;
+  const effectiveUrl = localIntroVideoPreview?.url ?? introVideo.videoUrl.trim();
+  const resolvedSource = resolveIntroVideoSource(effectiveUrl);
+  const isDirectVideo = resolvedSource.kind === "video";
+  const isYouTube = resolvedSource.kind === "youtube";
+  const hasVideo = resolvedSource.kind !== "empty";
   const hasTranscript = introVideo.transcript.trim().length > 0;
 
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
-  const [hasMediaError, setHasMediaError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
+
+  const hasMediaError =
+    isDirectVideo && failedSrc !== null && failedSrc === resolvedSource.src;
 
   useGSAP(
     () => {
@@ -52,21 +59,21 @@ export const IntroVideo = () => {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!hasVideo || !video) return;
+    if (!isDirectVideo || !video) return;
     video.playbackRate = playbackRate;
-  }, [hasVideo, playbackRate]);
+  }, [isDirectVideo, playbackRate]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!hasVideo || !video) return;
+    if (!isDirectVideo || !video) return;
     video.muted = isMuted;
-  }, [hasVideo, isMuted]);
+  }, [isDirectVideo, isMuted]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!hasVideo || !video || isPageVisible) return;
+    if (!isDirectVideo || !video || isPageVisible) return;
     video.pause();
-  }, [hasVideo, isPageVisible]);
+  }, [isDirectVideo, isPageVisible]);
 
   const handleSpeedChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const nextRate = Number.parseFloat(event.target.value);
@@ -130,12 +137,23 @@ export const IntroVideo = () => {
 
         {/* Single Front-and-Center Video Stage */}
         <div className="intro-reveal overflow-hidden rounded-2xl border border-white/12 bg-[#0A0A10] shadow-[0_30px_90px_rgba(0,0,0,0.7)]">
-          {hasVideo && !hasMediaError ? (
+          {isYouTube ? (
+            <div className="relative aspect-video w-full bg-black">
+              <iframe
+                src={resolvedSource.src}
+                title={`${profile.fullName} — ${introVideo.title}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+                className="size-full border-0"
+              />
+            </div>
+          ) : hasVideo && !hasMediaError ? (
             <div>
               <div className="relative aspect-video w-full bg-black">
                 <video
                   ref={videoRef}
-                  src={trimmedUrl}
+                  src={resolvedSource.src}
                   poster={introVideo.posterUrl}
                   playsInline
                   preload="metadata"
@@ -147,7 +165,7 @@ export const IntroVideo = () => {
                   onVolumeChange={(e) => {
                     setIsMuted(e.currentTarget.muted);
                   }}
-                  onError={() => setHasMediaError(true)}
+                  onError={() => setFailedSrc(resolvedSource.src)}
                   aria-label={`${profile.fullName} — ${introVideo.title}`}
                   className="size-full object-cover"
                 />

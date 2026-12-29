@@ -15,9 +15,8 @@
  *   node -e "console.log(require('crypto').createHash('sha256').update('YOUR_NEW_PASSCODE').digest('hex'))"
  */
 export const OWNER_PASSCODE_SHA256 =
-  "bf4f1cd9c4d5c4ae5725dd264c3262b2151fdd794419365b260b091ca8a41f75";
+  "de3eb4d7fefc5aa705566b5559484e275f70adecc3349748b84f22e3c7ab4f74";
 
-export const OWNER_UNLOCK_HASH = "#studio-unlock";
 export const OWNER_SESSION_KEY = "portfolio-owner-unlocked-v1";
 
 /**
@@ -52,9 +51,10 @@ export async function verifyOwnerPasscode(
   passcode: string,
   expectedHash: string = OWNER_PASSCODE_SHA256
 ): Promise<boolean> {
-  if (!passcode.trim()) return false;
+  const normalized = passcode.trim();
+  if (!normalized) return false;
   try {
-    const candidateHash = await hashPasscodeSha256(passcode);
+    const candidateHash = await hashPasscodeSha256(normalized);
     return constantTimeHexEqual(candidateHash, expectedHash);
   } catch {
     return false;

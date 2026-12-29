@@ -4,15 +4,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
-import {
-  OWNER_SESSION_KEY,
-  OWNER_UNLOCK_HASH,
-  verifyOwnerPasscode,
-} from "../config/ownerGate";
+import { OWNER_SESSION_KEY, verifyOwnerPasscode } from "../config/ownerGate";
 import type { ChapterPreset } from "../data/chapters";
 import {
   portfolioData as defaultPortfolioData,
@@ -35,6 +32,11 @@ function readSessionUnlocked(): boolean {
   }
 }
 
+export interface LocalIntroVideoPreview {
+  readonly url: string;
+  readonly fileName: string;
+}
+
 interface PortfolioContextValue {
   data: PortfolioData;
   activeChapters: readonly ChapterPreset[];
@@ -43,6 +45,11 @@ interface PortfolioContextValue {
   isOwnerUnlocked: boolean;
   isUnlockPromptOpen: boolean;
   isEditorOpen: boolean;
+  localIntroVideoPreview: LocalIntroVideoPreview | null;
+  setLocalIntroVideoFile: (file: File | null) => void;
+  clearLocalIntroVideoPreview: () => void;
+  triggerGate: () => void;
+  openEditor: () => void;
   closeUnlockPrompt: () => void;
   unlockOwner: (passcode: string) => Promise<boolean>;
   lockOwner: () => void;
@@ -64,6 +71,44 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
   );
   const [isUnlockPromptOpen, setIsUnlockPromptOpen] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [localIntroVideoPreview, setLocalIntroVideoPreview] =
+    useState<LocalIntroVideoPreview | null>(null);
+  const localVideoUrlRef = useRef<string | null>(null);
+
+  const revokeLocalVideoUrl = useCallback(() => {
+    if (localVideoUrlRef.current) {
+      URL.revokeObjectURL(localVideoUrlRef.current);
+      localVideoUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (localVideoUrlRef.current) {
+        URL.revokeObjectURL(localVideoUrlRef.current);
+        localVideoUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const clearLocalIntroVideoPreview = useCallback(() => {
+    revokeLocalVideoUrl();
+    setLocalIntroVideoPreview(null);
+  }, [revokeLocalVideoUrl]);
+
+  const setLocalIntroVideoFile = useCallback(
+    (file: File | null) => {
+      revokeLocalVideoUrl();
+      if (!file) {
+        setLocalIntroVideoPreview(null);
+        return;
+      }
+      const nextUrl = URL.createObjectURL(file);
+      localVideoUrlRef.current = nextUrl;
+      setLocalIntroVideoPreview({ url: nextUrl, fileName: file.name });
+    },
+    [revokeLocalVideoUrl]
+  );
 
   const closeUnlockPrompt = useCallback(() => {
     setIsUnlockPromptOpen(false);
@@ -76,13 +121,25 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
   const triggerGate = useCallback(() => {
     if (readSessionUnlocked()) {
       setIsOwnerUnlocked(true);
-      setIsEditorOpen((prev) => !prev);
+      setIsEditorOpen(true);
       setIsUnlockPromptOpen(false);
     } else {
       setIsOwnerUnlocked(false);
       setIsEditorOpen(false);
       setIsUnlockPromptOpen(true);
     }
+  }, []);
+
+  const openEditor = useCallback(() => {
+    if (!readSessionUnlocked()) {
+      setIsOwnerUnlocked(false);
+      setIsEditorOpen(false);
+      setIsUnlockPromptOpen(true);
+      return;
+    }
+    setIsOwnerUnlocked(true);
+    setIsUnlockPromptOpen(false);
+    setIsEditorOpen(true);
   }, []);
 
   const unlockOwner = useCallback(async (passcode: string) => {
@@ -106,10 +163,11 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       // Ignore storage errors
     }
+    clearLocalIntroVideoPreview();
     setIsOwnerUnlocked(false);
     setIsUnlockPromptOpen(false);
     setIsEditorOpen(false);
-  }, []);
+  }, [clearLocalIntroVideoPreview]);
 
   const updateData = useCallback(
     (updater: (prev: PortfolioData) => PortfolioData) => {
@@ -140,48 +198,10 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       // Ignore storage errors
     }
+    clearLocalIntroVideoPreview();
     setData(defaultPortfolioData);
     setHasLocalChanges(false);
-  }, []);
-
-  // Hidden owner triggers ONLY: Ctrl+Shift+E (Cmd+Shift+E) or #studio-unlock
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        event.shiftKey &&
-        event.key.toLowerCase() === "e"
-      ) {
-        event.preventDefault();
-        triggerGate();
-      }
-    };
-
-    const handleHashCheck = () => {
-      if (window.location.hash === OWNER_UNLOCK_HASH) {
-        window.history.replaceState(
-          null,
-          "",
-          `${window.location.pathname}${window.location.search}`
-        );
-        if (readSessionUnlocked()) {
-          setIsOwnerUnlocked(true);
-          setIsEditorOpen(true);
-          setIsUnlockPromptOpen(false);
-        } else {
-          setIsUnlockPromptOpen(true);
-        }
-      }
-    };
-
-    handleHashCheck();
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("hashchange", handleHashCheck);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("hashchange", handleHashCheck);
-    };
-  }, [triggerGate]);
+  }, [clearLocalIntroVideoPreview]);
 
   const activeChapters = useMemo(
     () => buildActiveChapterPresets(data),
@@ -202,6 +222,11 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
       isOwnerUnlocked,
       isUnlockPromptOpen,
       isEditorOpen,
+      localIntroVideoPreview,
+      setLocalIntroVideoFile,
+      clearLocalIntroVideoPreview,
+      triggerGate,
+      openEditor,
       closeUnlockPrompt,
       unlockOwner,
       lockOwner,
@@ -217,6 +242,11 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
       isOwnerUnlocked,
       isUnlockPromptOpen,
       isEditorOpen,
+      localIntroVideoPreview,
+      setLocalIntroVideoFile,
+      clearLocalIntroVideoPreview,
+      triggerGate,
+      openEditor,
       closeUnlockPrompt,
       unlockOwner,
       lockOwner,
