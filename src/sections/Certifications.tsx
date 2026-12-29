@@ -17,7 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 export const Certifications = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
-  const { data, openEditor } = usePortfolio();
+  const { data } = usePortfolio();
   const { certifications, achievements, languages, chapters } = data;
 
   const chapterConfig = chapters.find((c) => c.key === "certifications");
@@ -173,20 +173,10 @@ export const Certifications = () => {
                     ))}
                   </ul>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-white/12 bg-white/[0.015] p-4">
-                    <p className="text-sm leading-relaxed text-white-600">
-                      Add awards, milestones, or recognitions anytime inside{" "}
-                      <code className="text-white-700">portfolioData.ts</code>{" "}
-                      or using the Live Edit Box.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={openEditor}
-                      className="mt-3 text-xs font-semibold text-[#F59E0B] underline-offset-4 transition-colors hover:text-white hover:underline"
-                    >
-                      Open Live Edit Box &rarr;
-                    </button>
-                  </div>
+                  <p className="border-t border-white/8 pt-4 text-sm leading-relaxed text-white-500">
+                    Additional awards and milestones will be added here as they
+                    are completed.
+                  </p>
                 )}
               </div>
 

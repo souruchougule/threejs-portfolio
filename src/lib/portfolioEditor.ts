@@ -451,6 +451,7 @@ export interface IntroVideoConfig {
   readonly title: string;
   readonly videoUrl: string;
   readonly posterUrl: string;
+  readonly durationSeconds?: number;
   readonly transcript: string;
 }
 

@@ -6,6 +6,7 @@ import Globe from "react-globe.gl";
 
 import { AnimatedCounter } from "../components/AnimatedCounter";
 import { MagneticButton } from "../components/MagneticButton";
+import { SafeImage } from "../components/SafeImage";
 import { SceneErrorBoundary } from "../components/SceneErrorBoundary";
 import { SpotlightCard } from "../components/SpotlightCard";
 import { TiltCard } from "../components/TiltCard";
@@ -95,11 +96,12 @@ export const About = () => {
             <SpotlightCard className="h-full p-6 sm:p-7">
               <div className="flex h-full flex-col items-center justify-between gap-5 text-center">
                 <div className="relative w-full max-w-[260px] overflow-hidden rounded-2xl border border-white/12 bg-black-200">
-                  <img
+                  <SafeImage
                     src={profile.avatarUrl}
                     alt={profile.avatarAlt}
-                    referrerPolicy="no-referrer"
+                    fallbackLabel={profile.fullName}
                     className="aspect-[4/5] w-full object-cover object-top"
+                    fallbackClassName="aspect-[4/5] w-full text-3xl"
                   />
                 </div>
 

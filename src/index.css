@@ -58,6 +58,16 @@
     cursor: pointer;
   }
 
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: 2px;
+  }
+
   body {
     background-color: #07070b;
     color: #f2f4f8;

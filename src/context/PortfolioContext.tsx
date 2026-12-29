@@ -8,6 +8,11 @@ import {
   type ReactNode,
 } from "react";
 
+import {
+  OWNER_SESSION_KEY,
+  OWNER_UNLOCK_HASH,
+  verifyOwnerPasscode,
+} from "../config/ownerGate";
 import type { ChapterPreset } from "../data/chapters";
 import {
   portfolioData as defaultPortfolioData,
@@ -21,15 +26,27 @@ import {
   PORTFOLIO_STORAGE_KEY,
 } from "../lib/portfolioEditor";
 
+function readSessionUnlocked(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 interface PortfolioContextValue {
   data: PortfolioData;
   activeChapters: readonly ChapterPreset[];
   syncedNavLinks: readonly NavLinkItem[];
   hasLocalChanges: boolean;
+  isOwnerUnlocked: boolean;
+  isUnlockPromptOpen: boolean;
   isEditorOpen: boolean;
-  openEditor: () => void;
+  closeUnlockPrompt: () => void;
+  unlockOwner: (passcode: string) => Promise<boolean>;
+  lockOwner: () => void;
   closeEditor: () => void;
-  toggleEditor: () => void;
   updateData: (updater: (prev: PortfolioData) => PortfolioData) => void;
   resetData: () => void;
 }
@@ -42,14 +59,57 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
   const [hasLocalChanges, setHasLocalChanges] = useState<boolean>(
     initialState.hasLocalChanges
   );
+  const [isOwnerUnlocked, setIsOwnerUnlocked] = useState<boolean>(() =>
+    readSessionUnlocked()
+  );
+  const [isUnlockPromptOpen, setIsUnlockPromptOpen] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
-  const openEditor = useCallback(() => setIsEditorOpen(true), []);
-  const closeEditor = useCallback(() => setIsEditorOpen(false), []);
-  const toggleEditor = useCallback(
-    () => setIsEditorOpen((prev) => !prev),
-    []
-  );
+  const closeUnlockPrompt = useCallback(() => {
+    setIsUnlockPromptOpen(false);
+  }, []);
+
+  const closeEditor = useCallback(() => {
+    setIsEditorOpen(false);
+  }, []);
+
+  const triggerGate = useCallback(() => {
+    if (readSessionUnlocked()) {
+      setIsOwnerUnlocked(true);
+      setIsEditorOpen((prev) => !prev);
+      setIsUnlockPromptOpen(false);
+    } else {
+      setIsOwnerUnlocked(false);
+      setIsEditorOpen(false);
+      setIsUnlockPromptOpen(true);
+    }
+  }, []);
+
+  const unlockOwner = useCallback(async (passcode: string) => {
+    const valid = await verifyOwnerPasscode(passcode);
+    if (!valid) return false;
+
+    try {
+      window.sessionStorage.setItem(OWNER_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
+    setIsOwnerUnlocked(true);
+    setIsUnlockPromptOpen(false);
+    setIsEditorOpen(true);
+    return true;
+  }, []);
+
+  const lockOwner = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(OWNER_SESSION_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setIsOwnerUnlocked(false);
+    setIsUnlockPromptOpen(false);
+    setIsEditorOpen(false);
+  }, []);
 
   const updateData = useCallback(
     (updater: (prev: PortfolioData) => PortfolioData) => {
@@ -84,7 +144,7 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
     setHasLocalChanges(false);
   }, []);
 
-  // Keyboard shortcut: Ctrl+Shift+E (or Cmd+Shift+E on macOS) opens/closes Live Edit Box
+  // Hidden owner triggers ONLY: Ctrl+Shift+E (Cmd+Shift+E) or #studio-unlock
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
@@ -93,13 +153,35 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
         event.key.toLowerCase() === "e"
       ) {
         event.preventDefault();
-        setIsEditorOpen((prev) => !prev);
+        triggerGate();
       }
     };
 
+    const handleHashCheck = () => {
+      if (window.location.hash === OWNER_UNLOCK_HASH) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`
+        );
+        if (readSessionUnlocked()) {
+          setIsOwnerUnlocked(true);
+          setIsEditorOpen(true);
+          setIsUnlockPromptOpen(false);
+        } else {
+          setIsUnlockPromptOpen(true);
+        }
+      }
+    };
+
+    handleHashCheck();
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+    window.addEventListener("hashchange", handleHashCheck);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("hashchange", handleHashCheck);
+    };
+  }, [triggerGate]);
 
   const activeChapters = useMemo(
     () => buildActiveChapterPresets(data),
@@ -117,10 +199,13 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
       activeChapters,
       syncedNavLinks,
       hasLocalChanges,
+      isOwnerUnlocked,
+      isUnlockPromptOpen,
       isEditorOpen,
-      openEditor,
+      closeUnlockPrompt,
+      unlockOwner,
+      lockOwner,
       closeEditor,
-      toggleEditor,
       updateData,
       resetData,
     }),
@@ -129,10 +214,13 @@ export const PortfolioProvider = ({ children }: { children: ReactNode }) => {
       activeChapters,
       syncedNavLinks,
       hasLocalChanges,
+      isOwnerUnlocked,
+      isUnlockPromptOpen,
       isEditorOpen,
-      openEditor,
+      closeUnlockPrompt,
+      unlockOwner,
+      lockOwner,
       closeEditor,
-      toggleEditor,
       updateData,
       resetData,
     ]

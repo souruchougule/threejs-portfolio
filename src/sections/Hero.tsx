@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 
 import { MagneticButton } from "../components/MagneticButton";
+import { SafeImage } from "../components/SafeImage";
 import { TiltCard } from "../components/TiltCard";
 import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
@@ -145,11 +146,13 @@ export const Hero = () => {
                 className="pointer-events-none absolute -inset-4 bg-[radial-gradient(circle_at_30%_25%,rgba(229,9,20,0.28),transparent_55%),radial-gradient(circle_at_80%_75%,rgba(245,158,11,0.22),transparent_55%)] blur-2xl"
               />
 
-              <img
+              <SafeImage
                 src={profile.avatarUrl}
                 alt={profile.avatarAlt}
-                referrerPolicy="no-referrer"
+                fallbackLabel={profile.fullName}
+                loading="eager"
                 className="relative z-10 size-full object-cover object-top [mask-image:radial-gradient(ellipse_88%_90%_at_50%_42%,black_60%,transparent_100%)]"
+                fallbackClassName="relative z-10 size-full text-4xl"
               />
 
               {/* Seamless obsidian edge blend */}

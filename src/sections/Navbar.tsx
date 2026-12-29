@@ -28,15 +28,10 @@ const NavItems = ({ links, onNavigate }: NavItemsProps) => (
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { data, syncedNavLinks, openEditor, hasLocalChanges } = usePortfolio();
+  const { data, syncedNavLinks } = usePortfolio();
 
   const toggleMenu = () => setIsOpen((prevOpen) => !prevOpen);
   const closeMenu = () => setIsOpen(false);
-
-  const handleOpenEditor = () => {
-    closeMenu();
-    openEditor();
-  };
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.08] bg-[#07070B]/75 backdrop-blur-xl">
@@ -55,35 +50,8 @@ export const Navbar = () => {
             <NavItems links={syncedNavLinks} onNavigate={closeMenu} />
           </nav>
 
-          {/* Zone 3: Edit trigger + Resume action */}
-          <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
-            <button
-              type="button"
-              onClick={handleOpenEditor}
-              title="Open Live Edit Box (Ctrl+Shift+E)"
-              aria-label="Open Live Edit Box"
-              className="relative inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-white-700 transition-colors hover:border-[#F59E0B]/60 hover:text-white"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                className="size-3.5"
-                aria-hidden="true"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
-              <span>Edit</span>
-              {hasLocalChanges && (
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full bg-[#F59E0B]"
-                />
-              )}
-            </button>
-
+          {/* Zone 3: Single primary Resume action */}
+          <div className="hidden shrink-0 items-center lg:flex">
             <MagneticButton
               href={data.profile.resumeUrl}
               target="_blank"
@@ -119,24 +87,15 @@ export const Navbar = () => {
       >
         <nav className="space-y-4 p-5" aria-label="Mobile navigation">
           <NavItems links={syncedNavLinks} onNavigate={closeMenu} />
-          <div className="flex flex-col gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={handleOpenEditor}
-              className="btn w-full border border-white/15 bg-white/[0.04] text-white"
-            >
-              Edit Portfolio
-            </button>
-            <a
-              href={data.profile.resumeUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              onClick={closeMenu}
-              className="btn w-full border border-white/15 bg-white/5 text-white"
-            >
-              Resume
-            </a>
-          </div>
+          <a
+            href={data.profile.resumeUrl}
+            target="_blank"
+            rel="noreferrer noopener"
+            onClick={closeMenu}
+            className="btn w-full border border-white/15 bg-white/5 text-white"
+          >
+            Resume
+          </a>
         </nav>
       </div>
     </header>

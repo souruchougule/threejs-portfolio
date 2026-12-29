@@ -7,6 +7,7 @@ import {
   TOTAL_SCENE_SLOTS,
   type ChapterPreset,
 } from "../data/chapters";
+import { useDocumentVisible } from "../hooks/useDocumentVisible";
 import { EmberScene } from "./scenes/EmberScene";
 import { FloatingPlanesScene } from "./scenes/FloatingPlanesScene";
 import { HorizonStarsScene } from "./scenes/HorizonStarsScene";
@@ -164,13 +165,23 @@ export const CinemaStage = ({
   dpr,
 }: CinemaStageProps) => {
   const softwareGl = useMemo(() => isSoftwareWebGL(), []);
+  const isPageVisible = useDocumentVisible();
   const isLowDetail = isMobile || softwareGl;
-  const effectiveDpr: [number, number] = isLowDetail ? [1, 1] : dpr;
+  const cappedMaxDpr = Math.min(1.5, dpr[1]);
+  const effectiveDpr: [number, number] = isLowDetail
+    ? [1, Math.min(1.25, cappedMaxDpr)]
+    : [1, cappedMaxDpr];
   const chaptersRef = useRef<readonly ChapterPreset[]>(chapters);
 
   useEffect(() => {
     chaptersRef.current = chapters;
   }, [chapters]);
+
+  const frameloop: "always" | "demand" | "never" = !isPageVisible
+    ? "never"
+    : prefersReducedMotion
+      ? "demand"
+      : "always";
 
   return (
     <div
@@ -180,6 +191,7 @@ export const CinemaStage = ({
       <Canvas
         className="size-full"
         dpr={effectiveDpr}
+        frameloop={frameloop}
         camera={{ position: [0, 0, 7.5], fov: 48, near: 0.1, far: 60 }}
         gl={{
           antialias: !softwareGl,

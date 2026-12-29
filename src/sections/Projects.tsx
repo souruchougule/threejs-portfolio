@@ -5,10 +5,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { CaseStudyModal } from "../components/CaseStudyModal";
 import { MagneticButton } from "../components/MagneticButton";
+import { SafeImage } from "../components/SafeImage";
 import { SpotlightCard } from "../components/SpotlightCard";
 import { TiltCard } from "../components/TiltCard";
 import { usePortfolio } from "../context/PortfolioContext";
 import type { ProjectItem } from "../data/portfolioData";
+import { useDocumentVisible } from "../hooks/useDocumentVisible";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 import { fetchGitHubRepos, type GitHubRepo } from "../lib/github";
 import {
@@ -23,6 +25,7 @@ export const Projects = () => {
   const { data } = usePortfolio();
   const { projects, profile, chapters } = data;
   const { prefersReducedMotion } = useScenePreferences();
+  const isPageVisible = useDocumentVisible();
 
   const chapterConfig = chapters.find((c) => c.key === "projects");
   const chapterNum = getChapterDisplayNumber(chapters, "projects") ?? 5;
@@ -115,7 +118,7 @@ export const Projects = () => {
                       muted
                       loop
                       playsInline
-                      autoPlay={!prefersReducedMotion}
+                      autoPlay={!prefersReducedMotion && isPageVisible}
                       controls={prefersReducedMotion}
                       className={`size-full object-cover transition-transform duration-700 ${
                         isHovered && !prefersReducedMotion
@@ -134,11 +137,12 @@ export const Projects = () => {
                         className="rounded-xl p-2 backdrop-blur-md"
                         style={project.logoStyle}
                       >
-                        <img
+                        <SafeImage
                           src={project.logo}
-                          alt=""
-                          aria-hidden="true"
-                          className="size-8"
+                          alt={`${project.title} logo`}
+                          fallbackLabel={project.title}
+                          className="size-8 object-contain"
+                          fallbackClassName="size-8 rounded-md text-xs"
                         />
                       </div>
                       <span className="font-display text-xs font-semibold tabular-nums tracking-[0.16em] text-[#F59E0B]">

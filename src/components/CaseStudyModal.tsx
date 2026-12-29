@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 
 import type { ProjectItem } from "../data/portfolioData";
+import { SafeImage } from "./SafeImage";
 
 interface CaseStudyModalProps {
   project: ProjectItem | null;
@@ -87,11 +88,12 @@ export const CaseStudyModal = ({ project, onClose }: CaseStudyModalProps) => {
             <div className="space-y-6 p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="rounded-lg p-2.5" style={project.logoStyle}>
-                  <img
+                  <SafeImage
                     src={project.logo}
-                    alt=""
-                    className="size-8"
-                    aria-hidden="true"
+                    alt={`${project.title} logo`}
+                    fallbackLabel={project.title}
+                    className="size-8 object-contain"
+                    fallbackClassName="size-8 rounded-md text-xs"
                   />
                 </div>
                 <div>

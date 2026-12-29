@@ -59,6 +59,7 @@ export const LiveEditModal = () => {
     hasLocalChanges,
     isEditorOpen,
     closeEditor,
+    lockOwner,
     updateData,
     resetData,
   } = usePortfolio();
@@ -303,6 +304,14 @@ export const LiveEditModal = () => {
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={lockOwner}
+                  aria-label="Lock editor"
+                  className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white-700 transition-colors hover:border-[#E50914]/70 hover:text-white"
+                >
+                  Lock
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("export")}

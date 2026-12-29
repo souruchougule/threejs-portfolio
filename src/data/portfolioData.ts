@@ -4,9 +4,6 @@
  * Update any field in this file (profile photo, bio, metrics, chapters,
  * projects, skills, experience, education, certifications, achievements,
  * or social links) and the entire portfolio will update automatically.
- *
- * Tip: Press Ctrl+Shift+E (or click "Edit") on the live site to edit,
- * reorder, toggle visibility, and export updated code for this file.
  */
 
 export type SocialPlatform = "linkedin" | "github" | "email" | "phone";
@@ -132,6 +129,8 @@ export interface IntroVideoConfig {
   /** Paste a local .mp4 path (e.g. "/videos/resume-intro.mp4") or direct video URL. */
   readonly videoUrl: string;
   readonly posterUrl: string;
+  /** Optional video duration in seconds (used for ISO 8601 VideoObject schema). */
+  readonly durationSeconds?: number;
   /** Optional plain-text transcript or captions. */
   readonly transcript: string;
 }

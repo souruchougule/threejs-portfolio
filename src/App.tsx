@@ -6,8 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ChapterDivider } from "./components/ChapterDivider";
 import { ChapterIndicator } from "./components/ChapterIndicator";
 import { CinemaStage } from "./components/CinemaStage";
-import { LiveEditModal } from "./components/LiveEditModal";
+import { OwnerGate } from "./components/OwnerGate";
 import { SceneErrorBoundary } from "./components/SceneErrorBoundary";
+import { SeoHeadSync } from "./components/SeoHeadSync";
 import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
 import { VideoSeoSchema } from "./components/VideoSeoSchema";
 import { PortfolioProvider, usePortfolio } from "./context/PortfolioContext";
@@ -189,7 +190,8 @@ function PortfolioShell() {
           }`}
         />
 
-        {/* SEO VideoObject structured data */}
+        {/* Dynamic SEO head tags & Person JSON-LD + conditional VideoObject JSON-LD */}
+        <SeoHeadSync />
         <VideoSeoSchema />
 
         {/* Synced floating Chapter Indicator */}
@@ -199,12 +201,11 @@ function PortfolioShell() {
           onJump={handleChapterJump}
         />
 
-        {/* Frontend-only Live Edit Box (Ctrl+Shift+E or Navbar "Edit") */}
-        <LiveEditModal />
+        <OwnerGate />
+
+        <Navbar />
 
         <main className="relative z-10 mx-auto max-w-7xl">
-          <Navbar />
-
           <Hero />
 
           {data.introVideo.enabled && (
@@ -231,9 +232,11 @@ function PortfolioShell() {
           <div className="chapter-entry">
             <Contact />
           </div>
-
-          <Footer />
         </main>
+
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <Footer />
+        </div>
       </div>
     </SmoothScrollProvider>
   );

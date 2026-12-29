@@ -4,7 +4,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
+import { SafeImage } from "../components/SafeImage";
 import { usePortfolio } from "../context/PortfolioContext";
+import { useDocumentVisible } from "../hooks/useDocumentVisible";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,6 +17,7 @@ export const IntroVideo = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
+  const isPageVisible = useDocumentVisible();
   const { data } = usePortfolio();
   const { introVideo, profile } = data;
 
@@ -58,6 +61,12 @@ export const IntroVideo = () => {
     if (!hasVideo || !video) return;
     video.muted = isMuted;
   }, [hasVideo, isMuted]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!hasVideo || !video || isPageVisible) return;
+    video.pause();
+  }, [hasVideo, isPageVisible]);
 
   const handleSpeedChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const nextRate = Number.parseFloat(event.target.value);
@@ -210,11 +219,12 @@ export const IntroVideo = () => {
           ) : (
             /* Minimal Poster Placeholder Card when videoUrl is empty or fails to load */
             <div className="relative flex aspect-video w-full flex-col justify-end overflow-hidden p-6 sm:p-10">
-              <img
+              <SafeImage
                 src={introVideo.posterUrl}
-                alt={profile.avatarAlt}
-                referrerPolicy="no-referrer"
+                alt={`${profile.fullName} — ${introVideo.title} preview`}
+                fallbackLabel={profile.fullName}
                 className="pointer-events-none absolute inset-0 size-full object-cover object-top opacity-45"
+                fallbackClassName="pointer-events-none absolute inset-0 size-full opacity-40"
               />
               <div
                 aria-hidden="true"
