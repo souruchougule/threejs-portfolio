@@ -1,17 +1,20 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Globe from "react-globe.gl";
-import { toast } from "sonner";
 
 import { AnimatedCounter } from "../components/AnimatedCounter";
 import { MagneticButton } from "../components/MagneticButton";
 import { SceneErrorBoundary } from "../components/SceneErrorBoundary";
 import { SpotlightCard } from "../components/SpotlightCard";
 import { TiltCard } from "../components/TiltCard";
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
+import {
+  formatChapterKicker,
+  getChapterDisplayNumber,
+} from "../lib/portfolioEditor";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,9 +44,16 @@ const GlobeFallback = ({ location }: { location: string }) => (
 
 export const About = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [hasCopied, setHasCopied] = useState(false);
   const { canRender3D, prefersReducedMotion } = useScenePreferences();
-  const { profile, kpiMetrics, contactSection } = portfolioData;
+  const { data } = usePortfolio();
+  const { profile, kpiMetrics, chapters } = data;
+
+  const chapterConfig = chapters.find((c) => c.key === "about");
+  const chapterNum = getChapterDisplayNumber(chapters, "about") ?? 2;
+  const kicker = formatChapterKicker(
+    chapterNum,
+    chapterConfig?.kickerTitle ?? "Profile"
+  );
 
   useGSAP(
     () => {
@@ -65,25 +75,14 @@ export const About = () => {
     { scope: sectionRef, dependencies: [prefersReducedMotion] }
   );
 
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(profile.email).then(
-      () => {
-        setHasCopied(true);
-        toast.success(contactSection.copiedLabel);
-        window.setTimeout(() => {
-          setHasCopied(false);
-        }, 2000);
-      },
-      () => {
-        toast.error("Unable to copy email. Please copy it manually.");
-      }
-    );
-  };
-
   return (
-    <section ref={sectionRef} className="c-space my-24" id="about">
+    <section
+      ref={sectionRef}
+      className="c-space my-24"
+      id={chapterConfig?.id ?? "about"}
+    >
       <div className="about-reveal mb-10 space-y-2">
-        <p className="section-kicker">Chapter 02 &middot; Profile</p>
+        <p className="section-kicker">{kicker}</p>
         <h2 className="head-text">
           About <span className="text-accent-gradient">{profile.shortName}</span>
         </h2>
@@ -146,10 +145,10 @@ export const About = () => {
           </SpotlightCard>
         </div>
 
-        {/* Location Globe / Fallback */}
-        <div className="about-reveal col-span-1 xl:col-span-2">
-          <SpotlightCard className="h-full p-6 sm:p-7">
-            <div className="flex h-full flex-col items-center gap-6 md:flex-row">
+        {/* Location Globe / Fallback (spans full width after removing Direct Contact block) */}
+        <div className="about-reveal col-span-1 md:col-span-2 xl:col-span-3">
+          <SpotlightCard className="h-full p-6 sm:p-8">
+            <div className="flex h-full flex-col items-center gap-8 md:flex-row">
               <div className="flex w-full shrink-0 items-center justify-center md:w-[260px]">
                 {canRender3D ? (
                   <SceneErrorBoundary
@@ -184,7 +183,7 @@ export const About = () => {
                   <h3 className="grid-headtext">
                     Based in {profile.location}
                   </h3>
-                  <p className="grid-subtext">
+                  <p className="grid-subtext max-w-[65ch]">
                     Experienced collaborating with Hub Incharges, operations
                     teams, core advertising accounts, and international project
                     partners across timezones.
@@ -207,43 +206,6 @@ export const About = () => {
                     Open Resume PDF
                   </MagneticButton>
                 </div>
-              </div>
-            </div>
-          </SpotlightCard>
-        </div>
-
-        {/* One-Click Email Copy Card */}
-        <div className="about-reveal col-span-1">
-          <SpotlightCard className="h-full p-6 sm:p-7">
-            <div className="flex h-full flex-col justify-between gap-6">
-              <div className="space-y-2">
-                <h3 className="grid-headtext">Direct Contact</h3>
-                <p className="text-sm text-white-600">
-                  Copy my email address in one click for quick outreach or role
-                  inquiries.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <p className="break-all font-body text-sm font-medium text-white">
-                  {profile.email}
-                </p>
-
-                <MagneticButton
-                  onClick={handleCopy}
-                  className="w-full border border-white/15 bg-white/[0.05] text-white hover:border-[#E50914]/60"
-                >
-                  <img
-                    src={hasCopied ? "/assets/tick.svg" : "/assets/copy.svg"}
-                    alt={hasCopied ? "Copied" : "Copy"}
-                    className="size-4"
-                  />
-                  <span>
-                    {hasCopied
-                      ? contactSection.copiedLabel
-                      : contactSection.copyEmailLabel}
-                  </span>
-                </MagneticButton>
               </div>
             </div>
           </SpotlightCard>

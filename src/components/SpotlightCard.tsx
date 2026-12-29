@@ -47,7 +47,7 @@ export const SpotlightCard = ({
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
       className={cn(
-        "relative overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-md transition-colors duration-300",
+        "relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0B12]/72 backdrop-blur-md transition-colors duration-300",
         onClick && "cursor-pointer",
         className
       )}

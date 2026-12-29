@@ -1,19 +1,23 @@
 import { MotionConfig } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ChapterDivider } from "./components/ChapterDivider";
 import { ChapterIndicator } from "./components/ChapterIndicator";
 import { CinemaStage } from "./components/CinemaStage";
+import { LiveEditModal } from "./components/LiveEditModal";
 import { SceneErrorBoundary } from "./components/SceneErrorBoundary";
 import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
 import { VideoSeoSchema } from "./components/VideoSeoSchema";
-import { CHAPTER_PRESETS } from "./data/chapters";
+import { PortfolioProvider, usePortfolio } from "./context/PortfolioContext";
+import type { ChapterSectionKey } from "./data/portfolioData";
 import { useScenePreferences } from "./hooks/useScenePreferences";
+import { getVisibleChapters } from "./lib/portfolioEditor";
 import { About } from "./sections/About";
+import { Certifications } from "./sections/Certifications";
 import { Contact } from "./sections/Contact";
-import { Credentials } from "./sections/Credentials";
+import { Education } from "./sections/Education";
 import { Experience } from "./sections/Experience";
 import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
@@ -34,13 +38,28 @@ const StageFallback = () => (
   </div>
 );
 
-function App() {
+const SECTION_RENDERERS: Record<ChapterSectionKey, () => ReactNode> = {
+  about: () => <About />,
+  skills: () => <Skills />,
+  experience: () => <Experience />,
+  projects: () => <Projects />,
+  education: () => <Education />,
+  certifications: () => <Certifications />,
+};
+
+function PortfolioShell() {
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneIndexRef = useRef(0);
   const scrollProgressRef = useRef(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const fadeTimerRef = useRef<number | null>(null);
+
+  const { data, activeChapters } = usePortfolio();
+  const visibleChapters = useMemo(
+    () => getVisibleChapters(data.chapters),
+    [data.chapters]
+  );
 
   const { isMobile, prefersReducedMotion, webglSupported, dpr } =
     useScenePreferences();
@@ -76,8 +95,8 @@ function App() {
         },
       });
 
-      // Drive active chapter (0..5) from ScrollTrigger onEnter / onEnterBack
-      CHAPTER_PRESETS.forEach((chapter) => {
+      // Drive active chapter index from ScrollTrigger matching synced Chapters order
+      activeChapters.forEach((chapter) => {
         const sectionEl = document.getElementById(chapter.id);
         if (!sectionEl) return;
 
@@ -89,18 +108,6 @@ function App() {
           onEnterBack: () => triggerSceneChange(chapter.index),
         });
       });
-
-      // Ensure Skills section also keeps the Orbital Particle Stream scene active
-      const skillsEl = document.getElementById("skills");
-      if (skillsEl) {
-        ScrollTrigger.create({
-          trigger: skillsEl,
-          start: "top 55%",
-          end: "bottom 55%",
-          onEnter: () => triggerSceneChange(4),
-          onEnterBack: () => triggerSceneChange(4),
-        });
-      }
 
       // Subtle chapter clip-path wipe on desktop (lightweight fade on mobile)
       const chapterWrappers =
@@ -131,6 +138,8 @@ function App() {
           }
         );
       });
+
+      ScrollTrigger.refresh();
     }, rootRef);
 
     return () => {
@@ -139,7 +148,7 @@ function App() {
       }
       ctx.revert();
     };
-  }, [triggerSceneChange, isMobile, prefersReducedMotion]);
+  }, [activeChapters, triggerSceneChange, isMobile, prefersReducedMotion]);
 
   const handleChapterJump = useCallback(
     (id: string, index: number) => {
@@ -151,80 +160,91 @@ function App() {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
-      <SmoothScrollProvider>
+    <SmoothScrollProvider>
+      <div
+        ref={rootRef}
+        className="relative min-h-screen bg-[#07070B] text-white-800"
+      >
+        {/* Persistent Per-Section Moving 3D Background Stage */}
+        {webglSupported ? (
+          <SceneErrorBoundary fallback={<StageFallback />}>
+            <CinemaStage
+              sceneIndexRef={sceneIndexRef}
+              scrollProgressRef={scrollProgressRef}
+              chapters={activeChapters}
+              prefersReducedMotion={prefersReducedMotion}
+              isMobile={isMobile}
+              dpr={dpr}
+            />
+          </SceneErrorBoundary>
+        ) : (
+          <StageFallback />
+        )}
+
+        {/* Brief 0.35s cinematic vignette dip when switching chapters */}
         <div
-          ref={rootRef}
-          className="relative min-h-screen bg-[#07070B] text-white-800"
-        >
-          {/* Persistent Per-Section Moving 3D Background Stage */}
-          {webglSupported ? (
-            <SceneErrorBoundary fallback={<StageFallback />}>
-              <CinemaStage
-                sceneIndexRef={sceneIndexRef}
-                scrollProgressRef={scrollProgressRef}
-                prefersReducedMotion={prefersReducedMotion}
-                isMobile={isMobile}
-                dpr={dpr}
-              />
-            </SceneErrorBoundary>
-          ) : (
-            <StageFallback />
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-20 bg-[#07070B] transition-opacity duration-[350ms] ${
+            isTransitioning ? "opacity-25" : "opacity-0"
+          }`}
+        />
+
+        {/* SEO VideoObject structured data */}
+        <VideoSeoSchema />
+
+        {/* Synced floating Chapter Indicator */}
+        <ChapterIndicator
+          activeIndex={activeChapter}
+          chapters={activeChapters}
+          onJump={handleChapterJump}
+        />
+
+        {/* Frontend-only Live Edit Box (Ctrl+Shift+E or Navbar "Edit") */}
+        <LiveEditModal />
+
+        <main className="relative z-10 mx-auto max-w-7xl">
+          <Navbar />
+
+          <Hero />
+
+          {data.introVideo.enabled && (
+            <>
+              <ChapterDivider direction="right" />
+              <div className="chapter-entry">
+                <IntroVideo />
+              </div>
+            </>
           )}
 
-          {/* Brief 0.35s cinematic vignette dip when switching chapters */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none fixed inset-0 z-20 bg-[#07070B] transition-opacity duration-[350ms] ${
-              isTransitioning ? "opacity-25" : "opacity-0"
-            }`}
+          {visibleChapters.map((chapter, idx) => (
+            <div key={chapter.key}>
+              <ChapterDivider direction={idx % 2 === 0 ? "left" : "right"} />
+              <div className="chapter-entry">
+                {SECTION_RENDERERS[chapter.key]()}
+              </div>
+            </div>
+          ))}
+
+          <ChapterDivider
+            direction={visibleChapters.length % 2 === 0 ? "left" : "right"}
           />
+          <div className="chapter-entry">
+            <Contact />
+          </div>
 
-          {/* SEO VideoObject structured data */}
-          <VideoSeoSchema />
+          <Footer />
+        </main>
+      </div>
+    </SmoothScrollProvider>
+  );
+}
 
-          {/* Compact floating 01 / 06 Chapter Indicator */}
-          <ChapterIndicator
-            activeIndex={activeChapter}
-            onJump={handleChapterJump}
-          />
-
-          <main className="relative z-10 mx-auto max-w-7xl">
-            <Navbar />
-
-            <Hero />
-
-            <ChapterDivider direction="right" />
-            <div className="chapter-entry">
-              <IntroVideo />
-            </div>
-
-            <ChapterDivider direction="left" />
-            <div className="chapter-entry">
-              <About />
-            </div>
-
-            <ChapterDivider direction="right" />
-            <div className="chapter-entry">
-              <Projects />
-            </div>
-
-            <ChapterDivider direction="left" />
-            <div className="chapter-entry">
-              <Skills />
-              <Experience />
-              <Credentials />
-            </div>
-
-            <ChapterDivider direction="right" />
-            <div className="chapter-entry">
-              <Contact />
-            </div>
-
-            <Footer />
-          </main>
-        </div>
-      </SmoothScrollProvider>
+function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <PortfolioProvider>
+        <PortfolioShell />
+      </PortfolioProvider>
     </MotionConfig>
   );
 }

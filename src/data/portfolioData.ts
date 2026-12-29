@@ -1,12 +1,38 @@
 /**
  * Centralized portfolio data for Sourabh Chougule.
  *
- * Update any field in this file (profile photo, bio, metrics, projects,
- * skills, experience, education, certifications, or social links) and the
- * entire portfolio will update automatically.
+ * Update any field in this file (profile photo, bio, metrics, chapters,
+ * projects, skills, experience, education, certifications, achievements,
+ * or social links) and the entire portfolio will update automatically.
+ *
+ * Tip: Press Ctrl+Shift+E (or click "Edit") on the live site to edit,
+ * reorder, toggle visibility, and export updated code for this file.
  */
 
 export type SocialPlatform = "linkedin" | "github" | "email" | "phone";
+
+export type ChapterSectionKey =
+  | "about"
+  | "skills"
+  | "experience"
+  | "projects"
+  | "education"
+  | "certifications";
+
+export interface ChapterConfig {
+  readonly key: ChapterSectionKey;
+  /** DOM section id used by Navbar anchors and ScrollTrigger */
+  readonly id: string;
+  readonly navLabel: string;
+  readonly label: string;
+  readonly kickerTitle: string;
+  readonly visible: boolean;
+  readonly order: number;
+  /** 3D background scene slot (0..5) from CinemaStage */
+  readonly sceneSlot: number;
+  readonly primaryColor: string;
+  readonly secondaryColor: string;
+}
 
 export interface NavLinkItem {
   readonly id: number;
@@ -63,6 +89,10 @@ export interface ExperienceItem {
   readonly summary: string;
   readonly highlights: readonly string[];
   readonly icon: string;
+  /** Optional company logo URL or local asset path. Falls back to initials if blank or broken. */
+  readonly logoUrl?: string;
+  /** Optional clickable company website URL. */
+  readonly companyUrl?: string;
   readonly animation: DeveloperAnimation;
 }
 
@@ -76,6 +106,16 @@ export interface EducationItem {
 export interface CertificationItem {
   readonly id: string;
   readonly title: string;
+  readonly issuer?: string;
+  readonly year?: string;
+  readonly credentialUrl?: string;
+}
+
+export interface AchievementItem {
+  readonly id: string;
+  readonly title: string;
+  readonly detail?: string;
+  readonly year?: string;
 }
 
 export interface SocialLinkItem {
@@ -124,6 +164,7 @@ export interface PortfolioData {
       readonly label: string;
     };
   };
+  readonly chapters: readonly ChapterConfig[];
   readonly navLinks: readonly NavLinkItem[];
   readonly kpiMetrics: readonly KpiMetric[];
   readonly skillCategories: readonly SkillCategory[];
@@ -131,6 +172,7 @@ export interface PortfolioData {
   readonly experience: readonly ExperienceItem[];
   readonly education: readonly EducationItem[];
   readonly certifications: readonly CertificationItem[];
+  readonly achievements: readonly AchievementItem[];
   readonly languages: readonly string[];
   readonly socialLinks: readonly SocialLinkItem[];
   readonly contactSection: {
@@ -168,13 +210,90 @@ export const portfolioData: PortfolioData = {
     },
   },
 
+  chapters: [
+    {
+      key: "about",
+      id: "about",
+      navLabel: "About",
+      label: "About",
+      kickerTitle: "Profile",
+      visible: true,
+      order: 1,
+      sceneSlot: 2,
+      primaryColor: "#F59E0B",
+      secondaryColor: "#E50914",
+    },
+    {
+      key: "skills",
+      id: "skills",
+      navLabel: "Skills",
+      label: "Skills",
+      kickerTitle: "Capabilities",
+      visible: true,
+      order: 2,
+      sceneSlot: 4,
+      primaryColor: "#E50914",
+      secondaryColor: "#F59E0B",
+    },
+    {
+      key: "experience",
+      id: "work",
+      navLabel: "Experience",
+      label: "Experience",
+      kickerTitle: "Career Path",
+      visible: true,
+      order: 3,
+      sceneSlot: 3,
+      primaryColor: "#F59E0B",
+      secondaryColor: "#E50914",
+    },
+    {
+      key: "projects",
+      id: "projects",
+      navLabel: "Projects",
+      label: "Projects",
+      kickerTitle: "Selected Work",
+      visible: true,
+      order: 4,
+      sceneSlot: 3,
+      primaryColor: "#E50914",
+      secondaryColor: "#F59E0B",
+    },
+    {
+      key: "education",
+      id: "education",
+      navLabel: "Education",
+      label: "Education",
+      kickerTitle: "Academic Background",
+      visible: true,
+      order: 5,
+      sceneSlot: 2,
+      primaryColor: "#F59E0B",
+      secondaryColor: "#E50914",
+    },
+    {
+      key: "certifications",
+      id: "certifications",
+      navLabel: "Certifications",
+      label: "Certifications",
+      kickerTitle: "Certifications & Achievements",
+      visible: true,
+      order: 6,
+      sceneSlot: 4,
+      primaryColor: "#E50914",
+      secondaryColor: "#F59E0B",
+    },
+  ],
+
   navLinks: [
     { id: 1, name: "Home", href: "#home" },
     { id: 2, name: "About", href: "#about" },
     { id: 3, name: "Skills", href: "#skills" },
-    { id: 4, name: "Projects", href: "#projects" },
-    { id: 5, name: "Experience", href: "#work" },
-    { id: 6, name: "Contact", href: "#contact" },
+    { id: 4, name: "Experience", href: "#work" },
+    { id: 5, name: "Projects", href: "#projects" },
+    { id: 6, name: "Education", href: "#education" },
+    { id: 7, name: "Certifications", href: "#certifications" },
+    { id: 8, name: "Contact", href: "#contact" },
   ],
 
   kpiMetrics: [
@@ -335,6 +454,8 @@ export const portfolioData: PortfolioData = {
         "Prepare and share periodic performance reports and actionable insights to support operational reviews, performance monitoring, and data-driven decision-making.",
       ],
       icon: "/assets/grid3.png",
+      logoUrl: "",
+      companyUrl: "https://www.shadowfax.in",
       animation: "victory",
     },
     {
@@ -352,6 +473,8 @@ export const portfolioData: PortfolioData = {
         "Reviewed campaign trends and performance gaps and supported reporting for large and core accounts.",
       ],
       icon: "/assets/grid2.png",
+      logoUrl: "",
+      companyUrl: "https://india.target.com",
       animation: "clapping",
     },
     {
@@ -370,6 +493,8 @@ export const portfolioData: PortfolioData = {
         "Researched customer pain points and company information to support targeted outreach and B2B pre-sales activities.",
       ],
       icon: "/assets/grid1.png",
+      logoUrl: "",
+      companyUrl: "https://www.nextwealth.com",
       animation: "salute",
     },
   ],
@@ -393,8 +518,11 @@ export const portfolioData: PortfolioData = {
     {
       id: "x-culture-cert",
       title: "X-Culture Global Collaboration Certificate",
+      issuer: "X-Culture",
     },
   ],
+
+  achievements: [],
 
   languages: ["English", "Hindi", "Kannada", "Marathi"],
 

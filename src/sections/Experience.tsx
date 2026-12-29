@@ -3,17 +3,32 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 
+import { CompanyLogo } from "../components/CompanyLogo";
 import { SpotlightCard } from "../components/SpotlightCard";
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
+import {
+  formatChapterKicker,
+  formatDisplayDomain,
+  getChapterDisplayNumber,
+  sanitizeUrl,
+} from "../lib/portfolioEditor";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const Experience = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
-  const { experience, profile } = portfolioData;
+  const { data } = usePortfolio();
+  const { experience, profile, chapters } = data;
   const { prefersReducedMotion } = useScenePreferences();
+
+  const chapterConfig = chapters.find((c) => c.key === "experience");
+  const chapterNum = getChapterDisplayNumber(chapters, "experience") ?? 4;
+  const kicker = formatChapterKicker(
+    chapterNum,
+    chapterConfig?.kickerTitle ?? "Career Path"
+  );
 
   useGSAP(
     () => {
@@ -54,12 +69,16 @@ export const Experience = () => {
   );
 
   return (
-    <section ref={sectionRef} className="c-space my-24" id="work">
+    <section
+      ref={sectionRef}
+      className="c-space my-24"
+      id={chapterConfig?.id ?? "work"}
+    >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Sticky Chapter Summary Column */}
         <div className="lg:col-span-4">
           <div className="space-y-5 lg:sticky lg:top-28">
-            <p className="section-kicker">Chapter 04 &middot; Career Path</p>
+            <p className="section-kicker">{kicker}</p>
             <h2 className="head-text">
               Work <span className="text-accent-gradient">Experience</span>
             </h2>
@@ -97,55 +116,98 @@ export const Experience = () => {
             {experience.map(
               ({
                 company,
+                companyUrl,
                 duration,
                 highlights,
                 id,
                 location,
+                logoUrl,
                 role,
                 summary,
-              }) => (
-                <div key={id} className="exp-item relative">
-                  {/* Timeline node */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -left-[25px] top-7 size-3 rounded-full border-2 border-[#E50914] bg-[#07070B] shadow-[0_0_14px_rgba(229,9,20,0.85)] sm:-left-[33px]"
-                  />
+              }) => {
+                const safeCompanyUrl = sanitizeUrl(companyUrl);
+                const domainLabel = formatDisplayDomain(safeCompanyUrl);
 
-                  <SpotlightCard className="p-6 sm:p-7">
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <h3 className="font-display text-xl font-bold text-white">
-                            {company}
-                          </h3>
-                          <p className="mt-0.5 text-sm font-medium text-[#F59E0B]">
-                            {role}
+                return (
+                  <div key={id} className="exp-item relative">
+                    {/* Timeline node */}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[25px] top-7 size-3 rounded-full border-2 border-[#E50914] bg-[#07070B] shadow-[0_0_14px_rgba(229,9,20,0.85)] sm:-left-[33px]"
+                    />
+
+                    <SpotlightCard className="p-6 sm:p-7">
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div className="flex min-w-0 items-start gap-3.5">
+                            <CompanyLogo company={company} logoUrl={logoUrl} />
+                            <div className="min-w-0">
+                              <h3 className="font-display text-xl font-bold text-white">
+                                {safeCompanyUrl ? (
+                                  <a
+                                    href={safeCompanyUrl}
+                                    target="_blank"
+                                    rel="noreferrer noopener"
+                                    className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#F59E0B]"
+                                  >
+                                    <span>{company}</span>
+                                    <svg
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      className="size-4 shrink-0 text-white-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F59E0B]"
+                                      aria-hidden="true"
+                                    >
+                                      <path d="M7 17 17 7M7 7h10v10" />
+                                    </svg>
+                                  </a>
+                                ) : (
+                                  company
+                                )}
+                              </h3>
+                              <p className="mt-0.5 text-sm font-medium text-[#F59E0B]">
+                                {role}
+                              </p>
+                              {safeCompanyUrl && (
+                                <a
+                                  href={safeCompanyUrl}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                  className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-white-500 transition-colors hover:text-white"
+                                >
+                                  <span>{domainLabel || "Company Website"}</span>
+                                  <span aria-hidden="true">↗</span>
+                                </a>
+                              )}
+                            </div>
+                          </div>
+
+                          <p className="shrink-0 text-xs font-medium tabular-nums text-white-500">
+                            {location} &middot; {duration}
                           </p>
                         </div>
-                        <p className="text-xs font-medium tabular-nums text-white-500">
-                          {location} &middot; {duration}
+
+                        <p className="text-sm leading-relaxed text-white-700">
+                          {summary}
                         </p>
+
+                        <ul className="space-y-2 border-t border-white/8 pt-4 text-sm text-white-600">
+                          {highlights.map((item) => (
+                            <li key={item} className="flex items-start gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className="mt-2 size-1 shrink-0 rounded-full bg-[#E50914]"
+                              />
+                              <span className="leading-relaxed">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-
-                      <p className="text-sm leading-relaxed text-white-700">
-                        {summary}
-                      </p>
-
-                      <ul className="space-y-2 border-t border-white/8 pt-4 text-sm text-white-600">
-                        {highlights.map((item) => (
-                          <li key={item} className="flex items-start gap-2.5">
-                            <span
-                              aria-hidden="true"
-                              className="mt-2 size-1 shrink-0 rounded-full bg-[#E50914]"
-                            />
-                            <span className="leading-relaxed">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </SpotlightCard>
-                </div>
-              )
+                    </SpotlightCard>
+                  </div>
+                );
+              }
             )}
           </div>
         </div>

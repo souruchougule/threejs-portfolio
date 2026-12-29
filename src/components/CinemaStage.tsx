@@ -2,7 +2,11 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 
-import { CHAPTER_PRESETS, TOTAL_SCENE_SLOTS } from "../data/chapters";
+import {
+  CHAPTER_PRESETS,
+  TOTAL_SCENE_SLOTS,
+  type ChapterPreset,
+} from "../data/chapters";
 import { EmberScene } from "./scenes/EmberScene";
 import { FloatingPlanesScene } from "./scenes/FloatingPlanesScene";
 import { HorizonStarsScene } from "./scenes/HorizonStarsScene";
@@ -14,6 +18,7 @@ import { TelemetryWaveScene } from "./scenes/TelemetryWaveScene";
 interface CinemaStageProps {
   sceneIndexRef: MutableRefObject<number>;
   scrollProgressRef: MutableRefObject<number>;
+  chapters?: readonly ChapterPreset[];
   prefersReducedMotion: boolean;
   isMobile: boolean;
   dpr: [number, number];
@@ -22,6 +27,7 @@ interface CinemaStageProps {
 interface DirectorProps {
   sceneIndexRef: MutableRefObject<number>;
   scrollProgressRef: MutableRefObject<number>;
+  chaptersRef: MutableRefObject<readonly ChapterPreset[]>;
   prefersReducedMotion: boolean;
   isLowDetail: boolean;
 }
@@ -33,6 +39,7 @@ interface DirectorProps {
 const CinemaDirector = ({
   sceneIndexRef,
   scrollProgressRef,
+  chaptersRef,
   prefersReducedMotion,
   isLowDetail,
 }: DirectorProps) => {
@@ -49,11 +56,12 @@ const CinemaDirector = ({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    const activePresets = chaptersRef.current;
     const activeChapter = Math.max(
       0,
-      Math.min(CHAPTER_PRESETS.length - 1, sceneIndexRef.current)
+      Math.min(activePresets.length - 1, sceneIndexRef.current)
     );
-    const activeSlot = CHAPTER_PRESETS[activeChapter]?.sceneSlot ?? 0;
+    const activeSlot = activePresets[activeChapter]?.sceneSlot ?? 0;
     const alpha = 1 - Math.exp(-(prefersReducedMotion ? 12 : 3.2) * dt);
 
     const w = weightsRef.current;
@@ -150,6 +158,7 @@ const SceneWeightsBridge = ({
 export const CinemaStage = ({
   sceneIndexRef,
   scrollProgressRef,
+  chapters = CHAPTER_PRESETS,
   prefersReducedMotion,
   isMobile,
   dpr,
@@ -157,6 +166,11 @@ export const CinemaStage = ({
   const softwareGl = useMemo(() => isSoftwareWebGL(), []);
   const isLowDetail = isMobile || softwareGl;
   const effectiveDpr: [number, number] = isLowDetail ? [1, 1] : dpr;
+  const chaptersRef = useRef<readonly ChapterPreset[]>(chapters);
+
+  useEffect(() => {
+    chaptersRef.current = chapters;
+  }, [chapters]);
 
   return (
     <div
@@ -178,6 +192,7 @@ export const CinemaStage = ({
         <CinemaDirector
           sceneIndexRef={sceneIndexRef}
           scrollProgressRef={scrollProgressRef}
+          chaptersRef={chaptersRef}
           prefersReducedMotion={prefersReducedMotion}
           isLowDetail={isLowDetail}
         />

@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +15,8 @@ export const IntroVideo = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
-  const { introVideo, profile } = portfolioData;
+  const { data } = usePortfolio();
+  const { introVideo, profile } = data;
 
   const trimmedUrl = introVideo.videoUrl.trim();
   const hasVideo = trimmedUrl.length > 0;

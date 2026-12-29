@@ -1,8 +1,9 @@
 import { SocialIcon } from "../components/SocialIcon";
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 
 export const Footer = () => {
-  const { profile, socialLinks } = portfolioData;
+  const { data } = usePortfolio();
+  const { profile, socialLinks } = data;
 
   return (
     <footer className="c-space flex flex-wrap items-center justify-between gap-5 border-t border-white/[0.08] pb-8 pt-7">

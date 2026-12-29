@@ -1,17 +1,20 @@
-import { CHAPTER_PRESETS, TOTAL_CHAPTERS } from "../data/chapters";
+import { CHAPTER_PRESETS, type ChapterPreset } from "../data/chapters";
 
 interface ChapterIndicatorProps {
   activeIndex: number;
+  chapters?: readonly ChapterPreset[];
   onJump: (id: string, index: number) => void;
 }
 
 export const ChapterIndicator = ({
   activeIndex,
+  chapters = CHAPTER_PRESETS,
   onJump,
 }: ChapterIndicatorProps) => {
-  const formattedCurrent = String(activeIndex + 1).padStart(2, "0");
-  const formattedTotal = String(TOTAL_CHAPTERS).padStart(2, "0");
-  const activeChapter = CHAPTER_PRESETS[activeIndex];
+  const safeIndex = Math.max(0, Math.min(chapters.length - 1, activeIndex));
+  const formattedCurrent = String(safeIndex + 1).padStart(2, "0");
+  const formattedTotal = String(chapters.length).padStart(2, "0");
+  const activeChapter = chapters[safeIndex];
 
   return (
     <aside
@@ -30,8 +33,8 @@ export const ChapterIndicator = ({
       </div>
 
       <nav className="flex flex-col items-end gap-2.5 pr-1">
-        {CHAPTER_PRESETS.map((chapter) => {
-          const isActive = chapter.index === activeIndex;
+        {chapters.map((chapter) => {
+          const isActive = chapter.index === safeIndex;
           return (
             <button
               key={chapter.id}

@@ -4,15 +4,27 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 
 import { SpotlightCard } from "../components/SpotlightCard";
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
+import {
+  formatChapterKicker,
+  getChapterDisplayNumber,
+} from "../lib/portfolioEditor";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const Skills = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
-  const { skillCategories } = portfolioData;
+  const { data } = usePortfolio();
+  const { skillCategories, chapters } = data;
+
+  const chapterConfig = chapters.find((c) => c.key === "skills");
+  const chapterNum = getChapterDisplayNumber(chapters, "skills") ?? 3;
+  const kicker = formatChapterKicker(
+    chapterNum,
+    chapterConfig?.kickerTitle ?? "Capabilities"
+  );
 
   useGSAP(
     () => {
@@ -35,9 +47,13 @@ export const Skills = () => {
   );
 
   return (
-    <section ref={sectionRef} className="c-space my-24" id="skills">
+    <section
+      ref={sectionRef}
+      className="c-space my-24"
+      id={chapterConfig?.id ?? "skills"}
+    >
       <div className="mb-12 space-y-2">
-        <p className="section-kicker">Chapter 04 &middot; Capabilities</p>
+        <p className="section-kicker">{kicker}</p>
         <h2 className="head-text">
           Skills &amp; <span className="text-accent-gradient">Expertise</span>
         </h2>

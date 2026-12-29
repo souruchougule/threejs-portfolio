@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { MagneticButton } from "../components/MagneticButton";
 import { SocialIcon } from "../components/SocialIcon";
 import { SpotlightCard } from "../components/SpotlightCard";
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +15,8 @@ gsap.registerPlugin(ScrollTrigger);
 export const Contact = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
-  const { profile, socialLinks, contactSection } = portfolioData;
+  const { data } = usePortfolio();
+  const { profile, socialLinks, contactSection } = data;
   const [hasCopied, setHasCopied] = useState(false);
 
   useGSAP(

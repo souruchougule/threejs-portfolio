@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 
 const SCHEMA_ELEMENT_ID = "intro-video-jsonld";
 
@@ -16,7 +16,8 @@ const toAbsoluteUrl = (pathOrUrl: string): string => {
  * Injects Schema.org VideoObject structured data into <head> for the single Intro Video.
  */
 export const VideoSeoSchema = () => {
-  const { introVideo, profile } = portfolioData;
+  const { data } = usePortfolio();
+  const { introVideo, profile } = data;
 
   useEffect(() => {
     const existing = document.getElementById(SCHEMA_ELEMENT_ID);

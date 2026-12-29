@@ -7,16 +7,29 @@ import { CaseStudyModal } from "../components/CaseStudyModal";
 import { MagneticButton } from "../components/MagneticButton";
 import { SpotlightCard } from "../components/SpotlightCard";
 import { TiltCard } from "../components/TiltCard";
-import { portfolioData, type ProjectItem } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
+import type { ProjectItem } from "../data/portfolioData";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 import { fetchGitHubRepos, type GitHubRepo } from "../lib/github";
+import {
+  formatChapterKicker,
+  getChapterDisplayNumber,
+} from "../lib/portfolioEditor";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const Projects = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const { projects, profile } = portfolioData;
+  const { data } = usePortfolio();
+  const { projects, profile, chapters } = data;
   const { prefersReducedMotion } = useScenePreferences();
+
+  const chapterConfig = chapters.find((c) => c.key === "projects");
+  const chapterNum = getChapterDisplayNumber(chapters, "projects") ?? 5;
+  const kicker = formatChapterKicker(
+    chapterNum,
+    chapterConfig?.kickerTitle ?? "Selected Work"
+  );
 
   const [modalProject, setModalProject] = useState<ProjectItem | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -61,10 +74,14 @@ export const Projects = () => {
   );
 
   return (
-    <section ref={sectionRef} className="c-space my-24" id="projects">
+    <section
+      ref={sectionRef}
+      className="c-space my-24"
+      id={chapterConfig?.id ?? "projects"}
+    >
       <div className="project-reveal mb-12 flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <p className="section-kicker">Chapter 03 &middot; Selected Work</p>
+          <p className="section-kicker">{kicker}</p>
           <h2 className="head-text">
             Featured <span className="text-accent-gradient">Projects</span>
           </h2>

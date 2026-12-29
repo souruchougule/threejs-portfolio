@@ -5,8 +5,7 @@ import { useRef } from "react";
 
 import { MagneticButton } from "../components/MagneticButton";
 import { TiltCard } from "../components/TiltCard";
-import { TOTAL_CHAPTERS } from "../data/chapters";
-import { portfolioData } from "../data/portfolioData";
+import { usePortfolio } from "../context/PortfolioContext";
 import { useScenePreferences } from "../hooks/useScenePreferences";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +14,8 @@ export const Hero = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const { prefersReducedMotion } = useScenePreferences();
 
-  const { profile } = portfolioData;
+  const { data, activeChapters } = usePortfolio();
+  const { profile } = data;
   const taglineWords = profile.tagline.split(" ");
   const accentStartIndex = Math.max(0, taglineWords.length - 2);
 
@@ -171,7 +171,7 @@ export const Hero = () => {
                   <p className="text-xs text-white-600">{profile.availability}</p>
                 </div>
                 <span className="font-display text-xs font-semibold tabular-nums text-[#F59E0B]">
-                  01 / {String(TOTAL_CHAPTERS).padStart(2, "0")}
+                  01 / {String(activeChapters.length).padStart(2, "0")}
                 </span>
               </div>
             </div>
