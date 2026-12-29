@@ -36,10 +36,12 @@ type GLTFResult = GLTF & {
 
 interface DemoComputerProps {
   texture: string;
+  reducedMotion?: boolean;
 }
 
 export const DemoComputer = ({
   texture,
+  reducedMotion = false,
   ...props
 }: ThreeElements["group"] & DemoComputerProps) => {
   const group = useRef<THREE.Group>(null);
@@ -50,14 +52,14 @@ export const DemoComputer = ({
   const txt = useVideoTexture(texture);
 
   useGSAP(() => {
-    if (!group.current) return;
+    if (reducedMotion || !group.current) return;
 
     gsap.from(group.current.rotation, {
       y: Math.PI / 2,
       duration: 1,
       ease: "power3.out",
     });
-  }, [txt]);
+  }, [txt, reducedMotion]);
 
   return (
     <group ref={group} {...props} dispose={null}>

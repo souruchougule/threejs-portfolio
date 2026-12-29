@@ -5,12 +5,15 @@ import gsap from "gsap";
 import { useRef } from "react";
 import type * as THREE from "three";
 
-export const Target = (props: ThreeElements["mesh"]) => {
+export const Target = ({
+  reducedMotion = false,
+  ...props
+}: ThreeElements["mesh"] & { reducedMotion?: boolean }) => {
   const targetRef = useRef<THREE.Mesh>(null);
   const { scene } = useGLTF("/models/target.gltf");
 
   useGSAP(() => {
-    if (!targetRef.current) return;
+    if (reducedMotion || !targetRef.current) return;
 
     gsap.to(targetRef.current.position, {
       y: targetRef.current.position.y + 0.5,
@@ -18,7 +21,7 @@ export const Target = (props: ThreeElements["mesh"]) => {
       repeat: -1,
       yoyo: true,
     });
-  });
+  }, [reducedMotion]);
 
   return (
     <mesh {...props} ref={targetRef} rotation={[0, Math.PI / 5, 0]} scale={1.5}>

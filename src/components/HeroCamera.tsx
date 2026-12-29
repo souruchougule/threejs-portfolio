@@ -5,15 +5,22 @@ import * as THREE from "three";
 
 interface HeroCameraProps {
   isMobile: boolean;
+  reducedMotion?: boolean;
 }
 
 export const HeroCamera = ({
   children,
   isMobile,
+  reducedMotion = false,
 }: PropsWithChildren<HeroCameraProps>) => {
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
+    if (reducedMotion) {
+      state.camera.position.set(0, 0, 20);
+      return;
+    }
+
     easing.damp3(state.camera.position, [0, 0, 20], 0.25, delta);
 
     if (!isMobile && groupRef.current) {

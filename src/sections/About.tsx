@@ -1,142 +1,252 @@
-import { useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, useState } from "react";
 import Globe from "react-globe.gl";
+import { toast } from "sonner";
 
-import { Button } from "../components/Button";
-import { links } from "../constants";
+import { AnimatedCounter } from "../components/AnimatedCounter";
+import { MagneticButton } from "../components/MagneticButton";
+import { SceneErrorBoundary } from "../components/SceneErrorBoundary";
+import { SpotlightCard } from "../components/SpotlightCard";
+import { TiltCard } from "../components/TiltCard";
+import { portfolioData } from "../data/portfolioData";
+import { useScenePreferences } from "../hooks/useScenePreferences";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const GlobeFallback = ({ location }: { location: string }) => (
+  <div className="flex h-60 w-full flex-col items-center justify-center rounded-2xl border border-white/10 bg-linear-to-br from-white/[0.04] via-transparent to-[#8B5CF6]/10 p-6 text-center">
+    <div className="mb-3 flex size-16 items-center justify-center rounded-full border border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#06B6D4]">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        className="size-8"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+      </svg>
+    </div>
+    <p className="font-display text-base font-semibold text-white">
+      {location}
+    </p>
+    <p className="mt-1 text-xs text-white-600">
+      Available for remote &amp; hybrid roles
+    </p>
+  </div>
+);
 
 export const About = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [hasCopied, setHasCopied] = useState(false);
+  const { canRender3D, prefersReducedMotion } = useScenePreferences();
+  const { profile, kpiMetrics, contactSection } = portfolioData;
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion || !sectionRef.current) return;
+
+      gsap.from(".about-reveal", {
+        y: 32,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 80%",
+          once: true,
+        },
+      });
+    },
+    { scope: sectionRef, dependencies: [prefersReducedMotion] }
+  );
 
   const handleCopy = () => {
-    void navigator.clipboard.writeText(links.contactEmail);
-
-    setHasCopied(true);
-
-    setTimeout(() => {
-      setHasCopied(false);
-    }, 2000);
+    void navigator.clipboard.writeText(profile.email).then(
+      () => {
+        setHasCopied(true);
+        toast.success(contactSection.copiedLabel);
+        window.setTimeout(() => {
+          setHasCopied(false);
+        }, 2000);
+      },
+      () => {
+        toast.error("Unable to copy email. Please copy it manually.");
+      }
+    );
   };
 
   return (
-    <section className="c-space my-20" id="about">
-      <div className="grid h-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 xl:grid-rows-6">
-        <div className="col-span-1 xl:row-span-3">
-          <div className="grid-container">
-            <img
-              src="/assets/grid1.png"
-              alt="Grid 1"
-              className="h-fit w-full object-contain sm:h-[276px]"
-            />
+    <section ref={sectionRef} className="c-space my-24" id="about">
+      <div className="about-reveal mb-10 space-y-2">
+        <p className="section-kicker">Profile</p>
+        <h2 className="head-text">
+          About <span className="text-accent-gradient">{profile.shortName}</span>
+        </h2>
+      </div>
 
-            <div>
-              <p className="grid-headtext">Hi, I&apos;m Shubham</p>
-              <p className="grid-subtext">
-                With 5 years of experience, I have honed my skills in frontend
-                and backend development, with a focus on animated 3D websites.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-span-1 xl:row-span-3">
-          <div className="grid-container">
-            <img
-              src="/assets/grid2.png"
-              alt="Grid 2"
-              className="h-fit w-full object-contain sm:w-[276px]"
-            />
-
-            <div>
-              <p className="grid-headtext">Tech Stack</p>
-              <p className="grid-subtext">
-                I specialize in Javascript/Typescript with a focus on React and
-                Next.js ecosystems.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-span-1 xl:row-span-4">
-          <div className="grid-container">
-            <div className="flex h-fit w-full items-center justify-center rounded-3xl sm:h-[326px]">
-              <Globe
-                height={326}
-                width={326}
-                backgroundColor="rgba(0, 0, 0, 0)"
-                showAtmosphere
-                globeImageUrl="/assets/earth-night.jpg"
-                bumpImageUrl="/assets/earth-topology.png"
-                labelsData={[
-                  {
-                    lat: 26.8467,
-                    lng: 80.9462,
-                    text: "I'm here!",
-                    color: "white",
-                    size: 20,
-                  },
-                ]}
-              />
-            </div>
-
-            <div>
-              <p className="grid-headtext">
-                I work remotely across most timezones.
-              </p>
-
-              <p className="grid-subtext">
-                I&apos;m based in India, with remote work available.
-              </p>
-
-              <Button href="#contact" containerClass="w-full mt-10" isBeam>
-                Contact Me
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div className="xl:col-span-2 xl:row-span-3">
-          <div className="grid-container">
-            <img
-              src="/assets/grid3.png"
-              alt="Grid 3"
-              className="h-fit w-full object-contain sm:h-[266px]"
-            />
-
-            <div>
-              <p className="grid-headtext">My Passion for Coding</p>
-              <p className="grid-subtext">
-                I love solving problems and building things through code. Coding
-                isn&apos;t just my profession - it is my passion.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="xl:col-span-1 xl:row-span-2">
-          <div className="grid-container">
-            <img
-              src="/assets/grid4.png"
-              alt="Grid 4"
-              className="h-fit w-full object-cover sm:h-[276px] sm:object-top md:h-[126px]"
-            />
-
-            <div className="space-y-2">
-              <p className="grid-subtext text-center">
-                Contact me through email
-              </p>
-
-              <div className="copy-container">
-                <Button onClick={handleCopy} containerClass="w-full">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {/* 3D Tilt Profile Portrait Card */}
+        <div className="about-reveal col-span-1">
+          <TiltCard maxTilt={10} className="h-full rounded-2xl">
+            <SpotlightCard className="h-full p-6 sm:p-7">
+              <div className="flex h-full flex-col items-center justify-between gap-5 text-center">
+                <div className="relative w-full max-w-[260px] overflow-hidden rounded-2xl border border-white/12 bg-black-200">
                   <img
-                    src={hasCopied ? "/assets/tick.svg" : "/assets/copy.svg"}
-                    alt={hasCopied ? "Check" : "Copy"}
-                    className="size-5"
+                    src={profile.avatarUrl}
+                    alt={profile.avatarAlt}
+                    referrerPolicy="no-referrer"
+                    className="aspect-[4/5] w-full object-cover object-top"
                   />
-                  {hasCopied ? "Copied to clipboard" : "Copy Email"}
-                </Button>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="grid-headtext">{profile.fullName}</p>
+                  <p className="text-sm font-medium text-white-700">
+                    {profile.role} &middot; {profile.location}
+                  </p>
+                  <p className="text-xs text-white-500">
+                    {profile.availability}
+                  </p>
+                </div>
+              </div>
+            </SpotlightCard>
+          </TiltCard>
+        </div>
+
+        {/* Bio + Animated KPI Metrics */}
+        <div className="about-reveal col-span-1 xl:col-span-2">
+          <SpotlightCard className="h-full p-6 sm:p-8">
+            <div className="flex h-full flex-col justify-between gap-8">
+              <div className="space-y-3">
+                <h3 className="grid-headtext">Executive Summary</h3>
+                <p className="grid-subtext max-w-[70ch] leading-relaxed">
+                  {profile.bio}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 border-t border-white/8 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+                {kpiMetrics.map(({ id, value, label, detail }) => (
+                  <div key={id} className="space-y-1.5">
+                    <p className="font-display text-3xl font-bold tabular-nums text-accent-gradient sm:text-4xl">
+                      <AnimatedCounter value={value} />
+                    </p>
+                    <p className="text-sm font-semibold text-white">{label}</p>
+                    <p className="text-xs leading-relaxed text-white-600">
+                      {detail}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          </SpotlightCard>
+        </div>
+
+        {/* Location Globe / Fallback */}
+        <div className="about-reveal col-span-1 xl:col-span-2">
+          <SpotlightCard className="h-full p-6 sm:p-7">
+            <div className="flex h-full flex-col items-center gap-6 md:flex-row">
+              <div className="flex w-full shrink-0 items-center justify-center md:w-[260px]">
+                {canRender3D ? (
+                  <SceneErrorBoundary
+                    fallback={<GlobeFallback location={profile.location} />}
+                  >
+                    <Globe
+                      height={250}
+                      width={250}
+                      backgroundColor="rgba(0, 0, 0, 0)"
+                      showAtmosphere
+                      atmosphereColor="#06B6D4"
+                      globeImageUrl="/assets/earth-night.jpg"
+                      bumpImageUrl="/assets/earth-topology.png"
+                      labelsData={[
+                        {
+                          lat: profile.globeCoordinates.lat,
+                          lng: profile.globeCoordinates.lng,
+                          text: profile.globeCoordinates.label,
+                          color: "white",
+                          size: 20,
+                        },
+                      ]}
+                    />
+                  </SceneErrorBoundary>
+                ) : (
+                  <GlobeFallback location={profile.location} />
+                )}
+              </div>
+
+              <div className="flex-1 space-y-5">
+                <div className="space-y-2">
+                  <h3 className="grid-headtext">
+                    Based in {profile.location}
+                  </h3>
+                  <p className="grid-subtext">
+                    Experienced collaborating with Hub Incharges, operations
+                    teams, core advertising accounts, and international project
+                    partners across timezones.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  <MagneticButton
+                    href="#contact"
+                    className="bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] text-white"
+                  >
+                    Contact Me
+                  </MagneticButton>
+                  <MagneticButton
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="border border-white/15 bg-white/[0.04] text-white hover:border-[#06B6D4]/50"
+                  >
+                    Open Resume PDF
+                  </MagneticButton>
+                </div>
+              </div>
+            </div>
+          </SpotlightCard>
+        </div>
+
+        {/* One-Click Email Copy Card */}
+        <div className="about-reveal col-span-1">
+          <SpotlightCard className="h-full p-6 sm:p-7">
+            <div className="flex h-full flex-col justify-between gap-6">
+              <div className="space-y-2">
+                <h3 className="grid-headtext">Direct Contact</h3>
+                <p className="text-sm text-white-600">
+                  Copy my email address in one click for quick outreach or role
+                  inquiries.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <p className="break-all font-body text-sm font-medium text-white">
+                  {profile.email}
+                </p>
+
+                <MagneticButton
+                  onClick={handleCopy}
+                  className="w-full border border-white/15 bg-white/[0.05] text-white hover:border-[#06B6D4]/50"
+                >
+                  <img
+                    src={hasCopied ? "/assets/tick.svg" : "/assets/copy.svg"}
+                    alt={hasCopied ? "Copied" : "Copy"}
+                    className="size-4"
+                  />
+                  <span>
+                    {hasCopied
+                      ? contactSection.copiedLabel
+                      : contactSection.copyEmailLabel}
+                  </span>
+                </MagneticButton>
+              </div>
+            </div>
+          </SpotlightCard>
         </div>
       </div>
     </section>

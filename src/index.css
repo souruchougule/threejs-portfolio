@@ -1,38 +1,56 @@
-@import url("https://fonts.cdnfonts.com/css/general-sans");
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-generalsans: "General Sans", sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-generalsans: "Inter", sans-serif;
 
-  --color-black-100: #010103;
-  --color-black-200: #0e0e10;
-  --color-black-300: #1c1c21;
-  --color-black-500: #3a3a49;
-  --color-black-600: #1a1a1a;
-  --color-black: #000;
+  --color-obsidian: #050508;
+  --color-cyan-accent: #06b6d4;
+  --color-violet-accent: #8b5cf6;
 
-  --color-white-500: #62646c;
-  --color-white-600: #afb0b6;
-  --color-white-700: #d6d9e9;
-  --color-white-800: #e4e4e6;
+  --color-black-100: #050508;
+  --color-black-200: #0d0e14;
+  --color-black-300: #171923;
+  --color-black-500: #2f3344;
+  --color-black-600: #14161f;
+  --color-black: #000000;
+
+  --color-white-500: #7c8299;
+  --color-white-600: #a6acc0;
+  --color-white-700: #d5d9e8;
+  --color-white-800: #edf0f7;
   --color-white: #ffffff;
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  html {
+    background-color: #050508;
+    color: #edf0f7;
+    font-family: var(--font-body);
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
   }
 
   button:not(:disabled),
@@ -40,194 +58,134 @@
     cursor: pointer;
   }
 
-  * {
-    scroll-behavior: smooth;
+  body {
+    background-color: #050508;
+    color: #edf0f7;
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  body {
-    background-color: var(--color-black-100);
-    font-family: var(--font-generalsans);
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
   }
 }
 
 @utility c-space {
-  @apply px-5 sm:px-10;
+  @apply px-5 sm:px-8 lg:px-10;
+}
+
+@utility glass-card {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
 }
 
 @utility text-gray_gradient {
-  @apply bg-linear-to-r from-[#BEC1CF] from-60% via-[#D5D8EA] via-60% to-[#D5D8EA] to-100% bg-clip-text text-transparent;
+  @apply bg-linear-to-r from-white via-[#d5d9e8] to-[#9aa3be] bg-clip-text text-transparent;
+}
+
+@utility text-accent-gradient {
+  @apply bg-linear-to-r from-[#06B6D4] via-[#60A5FA] to-[#8B5CF6] bg-clip-text text-transparent;
 }
 
 @utility head-text {
-  @apply text-gray_gradient text-3xl font-semibold sm:text-4xl;
+  @apply font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl;
+}
+
+@utility section-kicker {
+  @apply text-xs font-semibold tracking-[0.2em] text-[#06B6D4] uppercase;
 }
 
 @utility nav-ul {
-  @apply relative z-20 flex flex-col items-center gap-4 sm:flex-row md:gap-6;
+  @apply relative z-20 flex flex-col items-center gap-4 sm:flex-row md:gap-7;
 }
 
 @utility nav-li {
-  @apply py-2 font-generalsans text-neutral-400 hover:text-white max-sm:w-full max-sm:rounded-md max-sm:px-5 max-sm:hover:bg-black-500;
+  @apply py-1.5 font-body text-sm font-medium text-white-600 transition-colors hover:text-white max-sm:w-full max-sm:rounded-md max-sm:px-4 max-sm:hover:bg-white/5;
 }
 
 @utility nav-li_a {
-  @apply text-lg transition-colors hover:text-white md:text-base;
+  @apply whitespace-nowrap transition-colors hover:text-white;
 }
 
 @utility nav-sidebar {
-  @apply absolute inset-x-0 z-20 mx-auto block overflow-hidden bg-black-200 backdrop-blur-xs transition-all duration-300 ease-in-out sm:hidden;
+  @apply absolute inset-x-0 z-20 mx-auto block overflow-hidden border-b border-white/8 bg-[#07070B]/95 backdrop-blur-xl transition-all duration-300 ease-in-out sm:hidden;
 }
 
 @utility btn {
-  @apply mx-auto flex cursor-pointer items-center justify-center gap-4 rounded-md bg-black-300 p-3 text-white transition-all active:scale-95;
-}
-
-@utility btn-ping {
-  @apply absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75;
-}
-
-@utility btn-ping_dot {
-  @apply relative inline-flex h-3 w-3 rounded-full bg-green-500;
+  @apply inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-lg px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06B6D4];
 }
 
 @utility hero_tag {
-  @apply text-center font-generalsans text-3xl leading-normal! font-black sm:text-4xl md:text-5xl xl:text-6xl;
+  @apply text-center font-display text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl md:text-6xl xl:text-7xl;
 }
 
 @utility grid-container {
-  @apply flex h-full w-full flex-col gap-5 rounded-lg border border-black-300 bg-black-200 p-4 sm:p-7;
+  @apply flex h-full w-full flex-col gap-5 rounded-2xl glass-card p-6 sm:p-7;
 }
 
 @utility grid-headtext {
-  @apply mb-2 font-generalsans text-xl font-semibold text-white;
+  @apply font-display text-xl font-semibold tracking-tight text-white;
 }
 
 @utility grid-subtext {
-  @apply font-generalsans text-base text-[#afb0b6];
-}
-
-@utility copy-container {
-  @apply flex cursor-pointer items-center justify-center gap-2;
-}
-
-@utility bg-terminal {
-  background-image: url("/assets/terminal.png");
-}
-
-@utility arrow-gradient {
-  background-image: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0.1) 10%,
-    rgba(255, 255, 255, 0.000025) 50%,
-    rgba(255, 255, 255, 0.000025) 50%,
-    rgba(255, 255, 255, 0.025) 100%
-  );
+  @apply font-body text-sm leading-relaxed text-white-600 sm:text-[15px];
 }
 
 @utility arrow-btn {
-  @apply h-10 w-10 cursor-pointer rounded-full arrow-gradient p-3 transition-all active:scale-95;
-}
-
-@utility tech-logo {
-  @apply flex h-10 w-10 items-center justify-center rounded-md bg-neutral-100/10 p-2 backdrop-blur-lg;
-}
-
-@utility client-container {
-  @apply mt-12 grid grid-cols-1 gap-5 md:grid-cols-2;
-}
-
-@utility client-review {
-  @apply col-span-1 rounded-lg bg-black-300/50 p-5 md:p-10;
-}
-
-@utility client-content {
-  @apply mt-7 flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center;
-}
-
-@utility work-container {
-  @apply mt-12 grid grid-cols-1 gap-5 lg:grid-cols-3;
-}
-
-@utility work-canvas {
-  @apply col-span-1 rounded-lg border border-black-300 bg-black-200;
-}
-
-@utility work-content {
-  @apply col-span-2 rounded-lg border border-black-300 bg-black-200;
-}
-
-@utility work-content_container {
-  @apply grid cursor-pointer grid-cols-[auto_1fr] items-start gap-5 rounded-lg px-2.5 transition-all duration-500 ease-in-out hover:bg-black-300 sm:px-5;
-}
-
-@utility work-content_logo {
-  @apply h-16 w-16 rounded-3xl bg-black-600 p-2;
-}
-
-@utility work-content_bar {
-  @apply mt-4 h-full w-0.5 flex-1 bg-black-300 group-last:hidden group-hover:bg-black-500;
-}
-
-@utility contact-container {
-  @apply relative z-10 mt-12 max-w-xl px-5 sm:px-10;
-}
-
-@utility field-label {
-  @apply text-lg text-white-600;
-}
-
-@utility field-input {
-  @apply min-h-14 w-full rounded-lg bg-black-300 px-5 py-2 text-lg text-white-800 shadow-2xl shadow-black-200 placeholder:text-white-500 focus:outline-hidden;
-}
-
-@utility field-btn {
-  @apply flex min-h-12 items-center justify-center gap-3 rounded-lg bg-black-500 px-5 py-2 text-lg text-white shadow-2xl shadow-black-200;
-}
-
-@utility field-btn_arrow {
-  @apply h-2.5 w-2.5 object-contain brightness-0 invert;
+  @apply flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 p-3 text-white transition-all hover:border-[#06B6D4]/50 hover:bg-white/10 active:scale-95;
 }
 
 @utility social-icon {
-  @apply flex h-12 w-12 items-center justify-center rounded-full border border-black-200 bg-black-300;
+  @apply flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-white-700 transition-colors hover:border-[#06B6D4]/50 hover:bg-white/[0.07] hover:text-white;
 }
 
-@utility waving-hand {
-  animation-name: wave-animation;
-  animation-duration: 2.5s;
-  animation-iteration-count: infinite;
-  transform-origin: 70% 70%;
-  display: inline-block;
+@utility work-container {
+  @apply mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12;
 }
 
-@keyframes wave-animation {
-  0% {
-    transform: rotate(0deg);
-  }
-  15% {
-    transform: rotate(14deg);
-  }
-  30% {
-    transform: rotate(-8deg);
-  }
-  40% {
-    transform: rotate(14deg);
-  }
-  50% {
-    transform: rotate(-4deg);
-  }
-  60% {
-    transform: rotate(10deg);
-  }
-  70% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
+@utility work-canvas {
+  @apply rounded-2xl glass-card lg:col-span-4;
 }
 
-/* Hide reCAPTCHA v3 badge */
-.grecaptcha-badge {
-  visibility: hidden;
+@utility work-content {
+  @apply rounded-2xl glass-card lg:col-span-8;
+}
+
+@utility spotlight-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility spotlight-card-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+@utility chapter-section {
+  position: relative;
+  min-height: 82vh;
+  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

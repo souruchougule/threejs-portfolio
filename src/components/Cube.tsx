@@ -17,7 +17,10 @@ type GLTFResult = GLTF & {
   materials: unknown;
 };
 
-export const Cube = (props: ThreeElements["group"]) => {
+export const Cube = ({
+  reducedMotion = false,
+  ...props
+}: ThreeElements["group"] & { reducedMotion?: boolean }) => {
   const { nodes } = useGLTF("/models/cube.glb") as unknown as GLTFResult;
   const texture = useTexture("/textures/cube.png");
 
@@ -25,7 +28,7 @@ export const Cube = (props: ThreeElements["group"]) => {
   const [hovered, setHovered] = useState(false);
 
   useGSAP(() => {
-    if (!cubeRef.current) return;
+    if (reducedMotion || !cubeRef.current) return;
 
     gsap
       .timeline({
@@ -40,10 +43,10 @@ export const Cube = (props: ThreeElements["group"]) => {
           each: 0.15,
         },
       });
-  });
+  }, [hovered, reducedMotion]);
 
   return (
-    <Float floatIntensity={2}>
+    <Float floatIntensity={reducedMotion ? 0 : 2} speed={reducedMotion ? 0 : 1}>
       <group
         position={[9, -4, 0]}
         rotation={[2.6, 0.8, -1.8]}
@@ -58,6 +61,7 @@ export const Cube = (props: ThreeElements["group"]) => {
           geometry={nodes.Cube.geometry}
           material={nodes.Cube.material}
           onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
         >
           <meshMatcapMaterial matcap={texture} toneMapped={false} />
         </mesh>

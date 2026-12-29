@@ -1,297 +1,149 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import {
-  GoogleReCaptchaProvider,
-  useGoogleReCaptcha,
-} from "react-google-recaptcha-v3";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import {
-  CONTACT_RECAPTCHA_ACTION,
-  isValidContactEmail,
-  isValidContactMessage,
-  isValidContactName,
-  type ContactFormFields,
-} from "../lib/contact";
+import { MagneticButton } from "../components/MagneticButton";
+import { SocialIcon } from "../components/SocialIcon";
+import { SpotlightCard } from "../components/SpotlightCard";
+import { portfolioData } from "../data/portfolioData";
+import { useScenePreferences } from "../hooks/useScenePreferences";
 
-const FIELD_VALIDATORS: Record<
-  keyof ContactFormFields,
-  (value: string) => boolean
-> = {
-  name: isValidContactName,
-  email: isValidContactEmail,
-  message: isValidContactMessage,
-};
+gsap.registerPlugin(ScrollTrigger);
 
-const fieldInputClassName =
-  "field-input disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-75";
+export const Contact = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { prefersReducedMotion } = useScenePreferences();
+  const { profile, socialLinks, contactSection } = portfolioData;
+  const [hasCopied, setHasCopied] = useState(false);
 
-const ContactForm = () => {
-  const { executeRecaptcha } = useGoogleReCaptcha();
+  useGSAP(
+    () => {
+      if (prefersReducedMotion || !sectionRef.current) return;
 
-  const formRef = useRef<HTMLFormElement>(null);
-  const messageRef = useRef<HTMLTextAreaElement>(null);
-  const hasAttemptedSubmit = useRef(false);
+      gsap.from(".contact-reveal", {
+        y: 30,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top 82%",
+          once: true,
+        },
+      });
+    },
+    { scope: sectionRef, dependencies: [prefersReducedMotion] }
+  );
 
-  const [form, setForm] = useState<ContactFormFields>({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [fieldErrors, setFieldErrors] = useState({
-    name: false,
-    email: false,
-    message: false,
-  });
-  const [isLoading, setIsLoading] = useState(false);
-
-  useLayoutEffect(() => {
-    const el = messageRef.current;
-    if (!el) return;
-
-    el.style.overflowY = "hidden";
-    el.style.height = "auto";
-
-    const nextHeight = el.scrollHeight;
-    const maxHeight = Number.parseFloat(getComputedStyle(el).maxHeight);
-
-    if (Number.isFinite(maxHeight) && nextHeight >= maxHeight) {
-      el.style.height = `${maxHeight}px`;
-      el.style.overflowY = "auto";
-      return;
-    }
-
-    el.style.height = `${nextHeight}px`;
-  }, [form.message]);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const field = e.target.name as keyof ContactFormFields;
-    const value = e.target.value;
-
-    setForm((prev) => ({ ...prev, [field]: value }));
-
-    if (!hasAttemptedSubmit.current) return;
-
-    const isInvalid = !FIELD_VALIDATORS[field](value);
-    setFieldErrors((prev) =>
-      prev[field] === isInvalid ? prev : { ...prev, [field]: isInvalid }
+  const handleCopyEmail = () => {
+    void navigator.clipboard.writeText(profile.email).then(
+      () => {
+        setHasCopied(true);
+        toast.success(contactSection.copiedLabel);
+        window.setTimeout(() => {
+          setHasCopied(false);
+        }, 2000);
+      },
+      () => {
+        toast.error("Unable to copy email. Please copy it manually.");
+      }
     );
   };
 
-  const validateForm = () => {
-    hasAttemptedSubmit.current = true;
-
-    const nextErrors = {
-      name: !isValidContactName(form.name),
-      email: !isValidContactEmail(form.email),
-      message: !isValidContactMessage(form.message),
-    };
-
-    setFieldErrors(nextErrors);
-
-    return !nextErrors.name && !nextErrors.email && !nextErrors.message;
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
-
-    if (!executeRecaptcha) {
-      toast.error("reCAPTCHA is not ready. Please try again.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const recaptchaToken = await executeRecaptcha(CONTACT_RECAPTCHA_ACTION);
-
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          message: form.message,
-          recaptchaToken,
-        }),
-      });
-
-      const data = (await response.json().catch(() => null)) as {
-        error?: string;
-      } | null;
-
-      if (!response.ok) {
-        toast.error(data?.error ?? "Something went wrong!");
-        return;
-      }
-
-      setForm({
-        name: "",
-        email: "",
-        message: "",
-      });
-      setFieldErrors({
-        name: false,
-        email: false,
-        message: false,
-      });
-
-      toast.success("Your message has been sent!");
-    } catch (error) {
-      console.error(error);
-
-      toast.error("Something went wrong!");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
-    <>
-      <p className="mt-3 text-lg text-white-600">
-        Whether you&apos;re looking to build a new website, improve your
-        existing platform, or bring a unique project to life, I&apos;m here to
-        help.
-      </p>
-
-      <form
-        ref={formRef}
-        onSubmit={(e) => void handleSubmit(e)}
-        className="mt-12 flex flex-col space-y-7"
-      >
-        <label className="space-y-3" htmlFor="name">
-          <span className="field-label">Full name</span>
-
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            className={fieldInputClassName}
-            placeholder="John Doe"
-            autoCapitalize="on"
-            maxLength={200}
-            disabled={isLoading}
-            aria-invalid={fieldErrors.name}
-            aria-describedby="name-error"
-          />
-
-          <span
-            className={`text-red-400 ${fieldErrors.name ? "block" : "hidden"}`}
-            id="name-error"
-          >
-            Invalid Name!
-          </span>
-        </label>
-
-        <label className="space-y-3" htmlFor="email">
-          <span className="field-label">Email</span>
-
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            className={fieldInputClassName}
-            placeholder="john.doe@email.com"
-            autoCapitalize="off"
-            maxLength={100}
-            disabled={isLoading}
-            aria-invalid={fieldErrors.email}
-            aria-describedby="email-error"
-          />
-
-          <span
-            className={`text-red-400 ${fieldErrors.email ? "block" : "hidden"}`}
-            id="email-error"
-          >
-            Invalid Email!
-          </span>
-        </label>
-
-        <label className="space-y-3" htmlFor="message">
-          <span className="field-label">Your message</span>
-
-          <textarea
-            ref={messageRef}
-            id="message"
-            name="message"
-            value={form.message}
-            onChange={handleChange}
-            rows={5}
-            className={`${fieldInputClassName} max-h-60 resize-none overflow-hidden`}
-            placeholder="Hi, I'm interested in..."
-            autoCapitalize="on"
-            maxLength={500}
-            disabled={isLoading}
-            aria-invalid={fieldErrors.message}
-            aria-describedby="message-error"
-          />
-
-          <span
-            className={`text-red-400 ${
-              fieldErrors.message ? "block" : "hidden"
-            }`}
-            id="message-error"
-          >
-            Invalid Message!
-          </span>
-        </label>
-
-        <button
-          type="submit"
-          className="field-btn disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-75"
-          disabled={isLoading}
-        >
-          {isLoading ? "Sending..." : "Send Message"}
-
-          {!isLoading && (
-            <img
-              src="/assets/arrow-up.png"
-              alt="Arrow"
-              className="field-btn_arrow"
-            />
-          )}
-        </button>
-        <p className="mt-3 text-xs text-white-600/70">
-          This site is protected by reCAPTCHA.
-        </p>
-      </form>
-    </>
-  );
-};
-
-export const Contact = () => {
-  const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
-
-  return (
-    <section className="my-20 c-space" id="contact">
-      <div className="relative flex min-h-screen flex-col items-center justify-center">
-        <img
-          src="/assets/terminal.png"
-          alt="Terminal"
-          className="absolute inset-0 h-full min-h-screen"
+    <section ref={sectionRef} className="c-space my-24" id="contact">
+      <div className="contact-reveal relative overflow-hidden rounded-3xl glass-card px-6 py-16 sm:px-12 sm:py-20">
+        {/* Ambient cyan & violet glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[#06B6D4]/15 blur-[100px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full bg-[#8B5CF6]/15 blur-[100px]"
         />
 
-        <div className="contact-container">
-          <h3 className="head-text">Let&apos;s talk</h3>
+        <div className="relative z-10 mx-auto max-w-2xl text-center">
+          <p className="section-kicker mb-3">Get In Touch</p>
+          <h2 className="head-text">
+            {contactSection.heading.split(" ")[0]}{" "}
+            <span className="text-accent-gradient">
+              {contactSection.heading.split(" ").slice(1).join(" ")}
+            </span>
+          </h2>
 
-          {siteKey ? (
-            <GoogleReCaptchaProvider reCaptchaKey={siteKey}>
-              <ContactForm />
-            </GoogleReCaptchaProvider>
-          ) : (
-            <p className="mt-3 text-lg text-white-600">
-              Contact form is currently unavailable.
-            </p>
-          )}
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white-600">
+            {contactSection.subtitle}
+          </p>
+
+          <p className="mt-5 text-sm font-medium text-white-500">
+            {profile.location} &middot; {profile.phone}
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <MagneticButton
+              href={`mailto:${profile.email}?subject=${encodeURIComponent(
+                `Portfolio Inquiry — ${profile.fullName}`
+              )}`}
+              className="min-w-44 bg-linear-to-r from-[#06B6D4] to-[#8B5CF6] text-white shadow-[0_12px_36px_rgba(6,182,212,0.28)]"
+            >
+              <SocialIcon platform="email" className="size-4" />
+              <span>{contactSection.primaryCta}</span>
+            </MagneticButton>
+
+            <MagneticButton
+              onClick={handleCopyEmail}
+              className="min-w-44 border border-white/15 bg-white/[0.04] text-white hover:border-[#06B6D4]/50"
+            >
+              <img
+                src={hasCopied ? "/assets/tick.svg" : "/assets/copy.svg"}
+                alt={hasCopied ? "Copied" : "Copy"}
+                className="size-4"
+              />
+              <span>
+                {hasCopied
+                  ? contactSection.copiedLabel
+                  : contactSection.copyEmailLabel}
+              </span>
+            </MagneticButton>
+
+            <MagneticButton
+              href={`tel:+91${profile.phone}`}
+              className="min-w-36 border border-white/15 bg-white/[0.04] text-white hover:border-[#8B5CF6]/50"
+            >
+              <SocialIcon platform="phone" className="size-4" />
+              <span>{contactSection.callLabel}</span>
+            </MagneticButton>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {socialLinks.map(({ id, name, platform, url, label }) => {
+              const isExternal = url.startsWith("http");
+              return (
+                <SpotlightCard key={id} className="p-4">
+                  <a
+                    href={url}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noreferrer noopener" : undefined}
+                    className="flex flex-col items-center gap-2 text-center"
+                  >
+                    <span className="flex size-10 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-white">
+                      <SocialIcon platform={platform} className="size-5" />
+                    </span>
+                    <span className="font-display text-sm font-semibold text-white">
+                      {name}
+                    </span>
+                    <span className="w-full truncate text-xs text-white-600">
+                      {label}
+                    </span>
+                  </a>
+                </SpotlightCard>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

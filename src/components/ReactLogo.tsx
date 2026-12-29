@@ -20,13 +20,16 @@ type GLTFResult = GLTF & {
   };
 };
 
-export const ReactLogo = (props: ThreeElements["group"]) => {
+export const ReactLogo = ({
+  reducedMotion = false,
+  ...props
+}: ThreeElements["group"] & { reducedMotion?: boolean }) => {
   const { nodes, materials } = useGLTF(
     "/models/react.glb"
   ) as unknown as GLTFResult;
 
   return (
-    <Float floatIntensity={1}>
+    <Float floatIntensity={reducedMotion ? 0 : 1} speed={reducedMotion ? 0 : 1}>
       <group position={[8, 8, 0]} scale={0.4} {...props} dispose={null}>
         <mesh
           geometry={nodes["React-Logo_Material002_0"].geometry}

@@ -1,7 +1,7 @@
 {
-  "name": "threejs-portfolio",
+  "name": "sourabh-chougule-portfolio",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
@@ -13,72 +13,25 @@
     "format:fix": "prettier --write ."
   },
   "author": {
-    "name": "Sanidhya Kumar Verma",
-    "email": "sanidhyyy@gmail.com",
-    "url": "https://github.com/sanidhyy"
+    "name": "Sourabh Chougule",
+    "email": "souruchougule2002@gmail.com"
   },
-  "description": "Modern UI/UX Portfolio using React and Three.js",
-  "keywords": [
-    "reactjs",
-    "netlify",
-    "react",
-    "modern-ui",
-    "modern-ux",
-    "portfolio",
-    "threejs",
-    "gsap",
-    "react-fiber",
-    "react-drei",
-    "react-three",
-    "resend",
-    "postcss",
-    "prettier",
-    "tailwindcss",
-    "tailwindcss-animate",
-    "ui/ux",
-    "js",
-    "javascript",
-    "typescript",
-    "eslint",
-    "html",
-    "css",
-    "js",
-    "ts"
-  ],
+  "description": "3D Data Analytics & MIS Reporting Portfolio built with React, TypeScript, Vite, Tailwind CSS, and Three.js",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/sanidhyy/threejs-portfolio.git"
-  },
-  "homepage": "https://github.com/sanidhyy/threejs-portfolio#readme",
-  "bugs": {
-    "url": "https://github.com/sanidhyy/threejs-portfolio/issues",
-    "email": "sanidhyyy@gmail.com"
-  },
-  "funding": [
-    {
-      "type": "patreon",
-      "url": "https://www.patreon.com/sanidhy"
-    },
-    {
-      "type": "Buy me a coffee",
-      "url": "https://www.buymeacoffee.com/sanidhy"
-    }
-  ],
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@react-three/drei": "^10.4.4",
     "@react-three/fiber": "^9.7.0",
     "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
     "gsap": "^3.13.0",
+    "lenis": "^1.3.32",
     "leva": "^0.10.0",
     "maath": "^0.10.8",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-globe.gl": "^2.34.0",
-    "react-google-recaptcha-v3": "^1.11.0",
     "react-responsive": "^10.0.1",
-    "resend": "^6.38.1",
     "sonner": "^2.0.6",
     "tailwind-merge": "^3.7.0",
     "three": "0.187.0",

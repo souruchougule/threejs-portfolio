@@ -6,9 +6,10 @@ import type * as THREE from "three";
 
 interface RingsProps {
   position: [number, number, number];
+  reducedMotion?: boolean;
 }
 
-export const Rings = ({ position }: RingsProps) => {
+export const Rings = ({ position, reducedMotion = false }: RingsProps) => {
   const refList = useRef<THREE.Mesh[]>([]);
   const getRef = useCallback((mesh: THREE.Mesh) => {
     if (mesh && !refList.current.includes(mesh)) {
@@ -19,7 +20,7 @@ export const Rings = ({ position }: RingsProps) => {
   const texture = useTexture("/textures/rings.png");
 
   useGSAP(() => {
-    if (refList.current.length === 0) return;
+    if (reducedMotion || refList.current.length === 0) return;
 
     gsap
       .timeline({
@@ -37,7 +38,7 @@ export const Rings = ({ position }: RingsProps) => {
           },
         }
       );
-  });
+  }, [reducedMotion]);
 
   return (
     <group position={position}>
